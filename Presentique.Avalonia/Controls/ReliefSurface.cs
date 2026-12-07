@@ -1,12 +1,45 @@
 using Presentique.Avalonia.Rendering;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Metadata;
 using Avalonia;
 
 namespace Presentique.Avalonia.Controls;
 
 public class ReliefSurface : Control
 {
+    private Decorator? contentHost;
+    private SuperellipseGeometry cachedShape;
+    private Geometry? cachedClip;
+
+    public static readonly StyledProperty<Control?> ChildProperty =
+        AvaloniaProperty.Register<ReliefSurface, Control?>(nameof(Child));
+
+    [Content]
+    public Control? Child
+    {
+        get => GetValue(ChildProperty);
+        set => SetValue(ChildProperty, value);
+    }
+
+    public static readonly StyledProperty<Thickness> PaddingProperty =
+        Decorator.PaddingProperty.AddOwner<ReliefSurface>();
+
+    public Thickness Padding
+    {
+        get => GetValue(PaddingProperty);
+        set => SetValue(PaddingProperty, value);
+    }
+
+    public static readonly StyledProperty<bool> ClipContentProperty =
+        AvaloniaProperty.Register<ReliefSurface, bool>(nameof(ClipContent), true);
+
+    public bool ClipContent
+    {
+        get => GetValue(ClipContentProperty);
+        set => SetValue(ClipContentProperty, value);
+    }
+
     public static readonly StyledProperty<IBrush?> BackgroundProperty =
         Border.BackgroundProperty.AddOwner<ReliefSurface>();
     
@@ -75,7 +108,76 @@ public class ReliefSurface : Control
             LightStrengthProperty,
             LightAngleProperty);
 
-        IsHitTestVisibleProperty.OverrideDefaultValue<ReliefSurface>(false);
+        AffectsMeasure<ReliefSurface>(ChildProperty, PaddingProperty);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ChildProperty)
+        {
+            if (contentHost is null && Child is not null)
+            {
+                contentHost = new Decorator { Padding = Padding };
+                LogicalChildren.Add(contentHost);
+                VisualChildren.Add(contentHost);
+            }
+
+            if (contentHost is not null)
+            {
+                contentHost.Child = Child;
+            }
+            UpdateClip();
+        }
+        else if (change.Property == PaddingProperty && contentHost is not null)
+        {
+            contentHost.Padding = Padding;
+        }
+        else if (change.Property == CornerRadiusProperty || change.Property == CornerSmoothingProperty
+            || change.Property == ClipContentProperty || (change.Property == BoundsProperty
+                && change.GetOldValue<Rect>().Size != Bounds.Size))
+        {
+            UpdateClip();
+        }
+    }
+
+    private void UpdateClip()
+    {
+        if (contentHost is null)
+        {
+            return;
+        }
+
+        if (Child is null || !ClipContent)
+        {
+            contentHost.Clip = null;
+            return;
+        }
+
+        var shape = SuperellipseGeometry.Create(Bounds.Size, CornerRadius, CornerSmoothing);
+        if (cachedClip is null || cachedShape != shape)
+        {
+            cachedClip = shape.BuildClip();
+            cachedShape = shape;
+        }
+        contentHost.Clip = cachedClip;
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (Child is null)
+        {
+            return new Size(Padding.Left + Padding.Right, Padding.Top + Padding.Bottom);
+        }
+
+        contentHost!.Measure(availableSize);
+        return contentHost.DesiredSize;
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        contentHost?.Arrange(new Rect(finalSize));
+        return finalSize;
     }
 
     public override void Render(DrawingContext context)

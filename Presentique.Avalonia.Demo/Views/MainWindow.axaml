@@ -6,175 +6,231 @@
         x:DataType="vm:MainViewModel"
         Title="Presentique.Avalonia.Demo">
     <Design.DataContext><vm:MainViewModel /></Design.DataContext>
-    <StackPanel Margin="24" Spacing="16">
-        <controls:Button Content="+" HorizontalContentAlignment="Center" Width="40" Height="40"/>
-        
-        <Grid Width="500"
-              Height="40">
-            
-            <controls:ReliefSurface
-                Background="#333"
-                Depth="2"
-                CornerRadius="40"
-                CornerSmoothing="1"
-                LightAngle="0"/>
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="16">
+            <StackPanel Width="500" Spacing="8">
+                <StackPanel.Styles>
+                    <Style Selector="TextBlock">
+                        <Setter Property="Foreground" Value="#EEEEF4"/>
+                    </Style>
+                </StackPanel.Styles>
+                <TextBlock Text="ReliefSurface · Content clipping" FontSize="20"/>
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <CheckBox x:Name="ClipToggle" Content="Clip content" IsChecked="True"/>
+                    <CheckBox x:Name="DepthToggle" Content="Animate depth"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto">
+                    <TextBlock Text="Corner radius"/>
+                    <Slider x:Name="RadiusSlider" Grid.Column="1" Maximum="120" Value="55"/>
+                    <TextBlock Grid.Row="1" Text="Smoothing"/>
+                    <Slider x:Name="SmoothingSlider" Grid.Row="1" Grid.Column="1" Maximum="10" Value="2"/>
+                    <TextBlock Grid.Row="2" Text="Surface width"/>
+                    <Slider x:Name="WidthSlider" Grid.Row="2" Grid.Column="1" Minimum="200" Maximum="480" Value="360"/>
+                </Grid>
+                <controls:ReliefSurface
+                    x:Name="PreviewSurface"
+                    Width="{Binding #WidthSlider.Value}"
+                    Height="150"
+                    Background="#45455A"
+                    CornerSmoothing="{Binding #SmoothingSlider.Value}"
+                    ClipContent="{Binding #ClipToggle.IsChecked, TargetNullValue=True}"
+                    Classes.animated="{Binding #DepthToggle.IsChecked, TargetNullValue=False}">
+                    <controls:ReliefSurface.Styles>
+                        <Style Selector="controls|ReliefSurface.animated">
+                            <Style.Animations>
+                                <Animation Duration="0:0:2" IterationCount="Infinite" PlaybackDirection="Alternate">
+                                    <KeyFrame Cue="0%"><Setter Property="Depth" Value="-12"/></KeyFrame>
+                                    <KeyFrame Cue="100%"><Setter Property="Depth" Value="12"/></KeyFrame>
+                                </Animation>
+                            </Style.Animations>
+                        </Style>
+                    </controls:ReliefSurface.Styles>
+                    <Grid ColumnDefinitions="2*,3*">
+                        <Image Source="/Assets/PresentiqueIcon.png" Stretch="UniformToFill"/>
+                        <controls:ReliefSurface
+                            Grid.Column="1"
+                            Margin="8"
+                            Padding="8"
+                            Background="#373746"
+                            CornerRadius="16,8,24,4"
+                            Depth="-3">
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Text="Nested surface"/>
+                                <TextBox PlaceholderText="Type here"/>
+                            </StackPanel>
+                        </controls:ReliefSurface>
+                    </Grid>
+                </controls:ReliefSurface>
+            </StackPanel>
+            <controls:Button Content="+" HorizontalContentAlignment="Center" Width="40" Height="40"/>
 
-            <controls:ReliefSurface
-                Background="#222"
-                Depth="-3"
-                Margin="6"
-                CornerRadius="20"
-                LightAngle="0"
-                CornerSmoothing="1"/>
-
-            <TextBlock Text="Enter your opinion..."
-                       VerticalAlignment="Center"
-                       HorizontalAlignment="Left"
-                       Margin="15, 0, 0, 0"
-                       Foreground="#666"/>
-
-        </Grid>
-
-        <Grid Width="700"
-              Height="400">
-           
-             <controls:ReliefSurface
-                Background="#EEEEEF"
-                Depth="2"
-                CornerRadius="20"
-                CornerSmoothing="1"
-                LightAngle="0"/>
-
-            <Grid RowDefinitions="auto, *"
-                  Margin="5, 10, 5, 5">
-                
-                <TextBlock Text="Select item"
-                       VerticalAlignment="Center"
-                       HorizontalAlignment="Left"
-                       Foreground="#333"
-                       FontWeight="Bold"
-                       Margin="10, 0, 0,0"/>
+            <Grid Width="500"
+                  Height="40">
 
                 <controls:ReliefSurface
-                Background="#EEEEEF"
-                Depth="-7"
-                Margin="6"
-                CornerRadius="10"
-                LightAngle="0"
-                CornerSmoothing="1"
-                Grid.Row="1"/>
+                    Background="#333"
+                    Depth="2"
+                    CornerRadius="40"
+                    CornerSmoothing="1"
+                    LightAngle="0"/>
 
-                <UniformGrid Columns="3"
-                             Grid.Row="1"
-                             Margin="20"
-                             ColumnSpacing="20"
-                             RowSpacing="20">
-                    
-                    <controls:ReliefSurface
-                Background="#88C"
-                Depth="-20"
-                CornerRadius="100"
-                LightAngle="0"
-                CornerSmoothing="4"/>
+                <controls:ReliefSurface
+                    Background="#222"
+                    Depth="-3"
+                    Margin="6"
+                    CornerRadius="20"
+                    LightAngle="0"
+                    CornerSmoothing="1"/>
 
-                    <controls:ReliefSurface
-                Background="#C8C"
-                Depth="6"
-                CornerRadius="50"
-                LightAngle="45"
-                CornerSmoothing="4"/>
-
-                    <controls:ReliefSurface
-                Background="#C88"
-                Depth="7"
-
-                CornerRadius="50"
-                LightAngle="90"
-                CornerSmoothing="4"/>
-
-                    <controls:ReliefSurface
-                Background="#8CC"
-                Depth="8"
-                CornerRadius="50"
-                LightAngle="135"
-                CornerSmoothing="4"/>
-
-                    <controls:ReliefSurface
-                Background="#48C"
-                Depth="9"
-                CornerRadius="50"
-                LightAngle="180"
-                CornerSmoothing="4"/>
-
-                    <controls:ReliefSurface
-                Background="#84C"
-                Depth="10"
-                CornerRadius="50"
-                LightAngle="225"
-                CornerSmoothing="4"/>
-
-                </UniformGrid>
+                <TextBlock Text="Enter your opinion..."
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"
+                           Margin="15, 0, 0, 0"
+                           Foreground="#666"/>
 
             </Grid>
 
-        </Grid>
+            <Grid Width="700"
+                  Height="400">
 
-        <Grid Width="500"
-              Height="60">
-           
-             <controls:ReliefSurface
-                Background="#272727"
-                Depth="3"
-                CornerRadius="40"
-                CornerSmoothing="1"
-                LightAngle="0"/>
+                 <controls:ReliefSurface
+                    Background="#EEEEEF"
+                    Depth="2"
+                    CornerRadius="20"
+                    CornerSmoothing="1"
+                    LightAngle="0"/>
 
-            <StackPanel Orientation="Horizontal"
-                        HorizontalAlignment="Center"
-                        Spacing="10">
-                
-               <controls:Button Width="40"
-                                      Height="40"
-                                      Background="#C8C"/>
-                <controls:Button Width="40"
-                                      Height="40"/>
-                <controls:Button Width="40"
-                                      Height="40"/>
-                <controls:Button Width="40"
-                                      Height="40"/>
-                <controls:Button Width="40"
-                                      Height="40"/>
-                <controls:Button Width="40"
-                                      Height="40"/>
-                <controls:Button Width="40"
-                                      Height="40"/>
+                <Grid RowDefinitions="auto, *"
+                      Margin="5, 10, 5, 5">
 
-            </StackPanel>
+                    <TextBlock Text="Select item"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"
+                           Foreground="#333"
+                           FontWeight="Bold"
+                           Margin="10, 0, 0,0"/>
 
-        </Grid>
+                    <controls:ReliefSurface
+                    Background="#EEEEEF"
+                    Depth="-7"
+                    Margin="6"
+                    CornerRadius="10"
+                    LightAngle="0"
+                    CornerSmoothing="1"
+                    Grid.Row="1"/>
 
-        <controls:ReliefSurface CornerRadius="20"
-                                CornerSmoothing="2"
-                                Width="400"
-                                Height="200"
-                                LightAngle="45"
-                                Depth="4">
-           
-            <controls:ReliefSurface.Background>
-               
-                <RadialGradientBrush GradientOrigin="0%, 0%">
-                   
-                    <GradientStop Color="#88C"
-                                  Offset="-0.5"/>
+                    <UniformGrid Columns="3"
+                                 Grid.Row="1"
+                                 Margin="20"
+                                 ColumnSpacing="20"
+                                 RowSpacing="20">
 
-                    <GradientStop Color="#333"
-                                  Offset="1"/>
+                        <controls:ReliefSurface
+                    Background="#88C"
+                    Depth="-20"
+                    CornerRadius="100"
+                    LightAngle="0"
+                    CornerSmoothing="4"/>
 
-                </RadialGradientBrush>
+                        <controls:ReliefSurface
+                    Background="#C8C"
+                    Depth="6"
+                    CornerRadius="50"
+                    LightAngle="45"
+                    CornerSmoothing="4"/>
 
-            </controls:ReliefSurface.Background>
+                        <controls:ReliefSurface
+                    Background="#C88"
+                    Depth="7"
 
-        </controls:ReliefSurface>
+                    CornerRadius="50"
+                    LightAngle="90"
+                    CornerSmoothing="4"/>
 
-    </StackPanel>
+                        <controls:ReliefSurface
+                    Background="#8CC"
+                    Depth="8"
+                    CornerRadius="50"
+                    LightAngle="135"
+                    CornerSmoothing="4"/>
+
+                        <controls:ReliefSurface
+                    Background="#48C"
+                    Depth="9"
+                    CornerRadius="50"
+                    LightAngle="180"
+                    CornerSmoothing="4"/>
+
+                        <controls:ReliefSurface
+                    Background="#84C"
+                    Depth="10"
+                    CornerRadius="50"
+                    LightAngle="225"
+                    CornerSmoothing="4"/>
+
+                    </UniformGrid>
+
+                </Grid>
+
+            </Grid>
+
+            <Grid Width="500"
+                  Height="60">
+
+                 <controls:ReliefSurface
+                    Background="#272727"
+                    Depth="3"
+                    CornerRadius="40"
+                    CornerSmoothing="1"
+                    LightAngle="0"/>
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Spacing="10">
+
+                   <controls:Button Width="40"
+                                          Height="40"
+                                          Background="#C8C"/>
+                    <controls:Button Width="40"
+                                          Height="40"/>
+                    <controls:Button Width="40"
+                                          Height="40"/>
+                    <controls:Button Width="40"
+                                          Height="40"/>
+                    <controls:Button Width="40"
+                                          Height="40"/>
+                    <controls:Button Width="40"
+                                          Height="40"/>
+                    <controls:Button Width="40"
+                                          Height="40"/>
+
+                </StackPanel>
+
+            </Grid>
+
+            <controls:ReliefSurface CornerRadius="20"
+                                    CornerSmoothing="2"
+                                    Width="400"
+                                    Height="200"
+                                    LightAngle="45"
+                                    Depth="4">
+
+                <controls:ReliefSurface.Background>
+
+                    <RadialGradientBrush GradientOrigin="0%, 0%">
+
+                        <GradientStop Color="#88C"
+                                      Offset="-0.5"/>
+
+                        <GradientStop Color="#333"
+                                      Offset="1"/>
+
+                    </RadialGradientBrush>
+
+                </controls:ReliefSurface.Background>
+
+            </controls:ReliefSurface>
+
+        </StackPanel>
+    </ScrollViewer>
 </controls:Window>

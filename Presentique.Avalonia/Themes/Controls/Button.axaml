@@ -86,13 +86,16 @@
                         CornerRadius="{TemplateBinding CornerRadius}"
                         CornerSmoothing="{TemplateBinding CornerSmoothing}"
                         LightStrength="{TemplateBinding LightStrength}"
-                        LightAngle="0"/>
+                        LightAngle="0"
+                        Padding="20">
 
-                    <ContentPresenter
-                        Content="{TemplateBinding Content}"
-                        Margin="20"
-                        IsHitTestVisible="False"
-                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        <ContentPresenter
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            IsHitTestVisible="False"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+
+                    </controls:ReliefSurface>
 
                 </Grid>
 

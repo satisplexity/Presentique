@@ -277,11 +277,14 @@
                         CornerSmoothing="{TemplateBinding CornerSmoothing}"
                         LightStrength="{TemplateBinding LightStrength}"
                         LightAngle="0"
-                        Margin="4"/>
+                        Margin="4"
+                        Padding="1">
 
-                    <ContentControl
-                        Content="{TemplateBinding Content}"
-                        Margin="5"/>
+                        <ContentControl
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"/>
+
+                    </controls:ReliefSurface>
 
                     <Border
                             Theme="{StaticResource Border.Resize.W}"/>

@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <Folder Include="Models\" />
+    <AvaloniaResource Include="..\Presentique\Assets\PresentiqueIcon.png" Link="Assets\PresentiqueIcon.png" />
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 

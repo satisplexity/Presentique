@@ -1,5 +1,8 @@
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using Presentique.Avalonia.Controls;
 using Presentique.Avalonia.Rendering;
 using SkiaSharp;
 
@@ -93,3 +96,70 @@ if (args.Length > 0)
     data.SaveTo(stream);
 }
 Console.WriteLine("PASS: runtime shader compilation, three gradients, local bevel colors, lighting, inset, alpha, corners and smoothing.");
+
+AppBuilder.Configure<Application>()
+    .UseStandardRuntimePlatformSubsystem()
+    .UseWindowingSubsystem(() => { }, "Smoke")
+    .UseTextShapingSubsystem(() => { }, "Smoke")
+    .UseSkia()
+    .SetupWithoutStarting();
+
+var size = new Size(200, 120);
+var normalized = SuperellipseGeometry.Create(size, new CornerRadius(0, 60, 180, 90), 10);
+Check(normalized.Radii == new CornerRadius(0, 30, 90, 45), "Adjacent radii must scale proportionally.");
+foreach (double smoothing in new[] { 0.0, 2.0, 10.0 })
+{
+    var corners = new CornerRadius(0, 80, 140, 50);
+    var shape = SuperellipseGeometry.Create(size, corners, smoothing);
+    var clip = shape.BuildClip();
+    using var reference = Render(solid, depth: 0, corners: corners, smoothing: smoothing);
+    for (int y = 0; y < reference.Height; y++)
+    {
+        for (int x = 0; x < reference.Width; x++)
+        {
+            byte alpha = reference.GetPixel(x, y).Alpha;
+            if (alpha < 110 || alpha > 145)
+            {
+                var point = new Point(x + 0.5, y + 0.5);
+                Check(clip.FillContains(point) == (alpha > 127), $"Clip differs from shader at {point} (n={shape.Exponent}).");
+                Check(shape.Contains(point) == (alpha > 127), "Background hit test differs from shader.");
+            }
+        }
+    }
+}
+
+foreach (Size extent in new[] { default(Size), new Size(0.001, 0.002), size })
+{
+    var extreme = SuperellipseGeometry.Create(extent, new CornerRadius(double.MaxValue), 10);
+    Check(double.IsFinite(extreme.Radii.TopLeft) && extreme.Radii.TopLeft <= extent.Width,
+        "Extreme radii must produce finite coordinates.");
+    Check(double.IsFinite(extreme.BuildClip().Bounds.Width), "The clip must have finite bounds.");
+}
+
+var surface = new ReliefSurface { CornerRadius = new CornerRadius(30), Padding = new Thickness(5) };
+var userClip = new RectangleGeometry(new Rect(0, 0, 90, 40));
+surface.Child = new Border { Clip = userClip };
+surface.Measure(size);
+surface.Arrange(new Rect(size));
+var host = (Decorator)surface.GetVisualChildren().Single();
+var cached = host.Clip;
+Check(cached is StreamGeometry && surface.Child.Bounds == new Rect(5, 5, 190, 110), "Padded child layout.");
+surface.Depth++;
+surface.LightStrength++;
+surface.LightAngle++;
+surface.Background = Brushes.Blue;
+surface.Arrange(new Rect(10, 10, 200, 120));
+Check(ReferenceEquals(cached, host.Clip), "Lighting and position must preserve the cached clip.");
+surface.ClipContent = false;
+Check(host.Clip is null && surface.Child.Clip == userClip, "Disabling clipping must preserve the user's clip.");
+surface.Child = null;
+surface.Child = new Border();
+surface.ClipContent = true;
+Check(ReferenceEquals(cached, host.Clip), "Toggling clipping and replacing content must reuse geometry.");
+surface.CornerSmoothing++;
+Check(!ReferenceEquals(cached, host.Clip), "A shape change must replace the clip.");
+cached = host.Clip;
+surface.Measure(size);
+surface.Arrange(new Rect(0, 0, 160, 90));
+Check(!ReferenceEquals(cached, host.Clip), "A size change must replace the clip.");
+Console.WriteLine("PASS: shader/clip agreement, normalization, extreme radii, padding and clip caching.");

@@ -18,23 +18,22 @@ internal sealed class ReliefDrawOperation(
     public Rect Bounds { get; } = bounds;
 
     private IBrush Background { get; } = background;
-    private CornerRadius Radii { get; } = radii;
-    private double Smoothing { get; } = smoothing;
+    private SuperellipseGeometry Shape { get; } = SuperellipseGeometry.Create(bounds.Size, radii, smoothing);
+
     private double Depth { get; } = depth;
     private double Strength { get; } = strength;
     private double Angle { get; } = angle;
 
     public void Dispose() { }
 
-    public bool HitTest(Point p) => false;
+    public bool HitTest(Point p) => Shape.Contains(p);
 
     public bool Equals(ICustomDrawOperation? other)
         => other is ReliefDrawOperation operation
         && Background.Equals(operation.Background)
-        && Smoothing == operation.Smoothing
+        && Shape == operation.Shape
         && Strength == operation.Strength
         && Bounds == operation.Bounds
-        && Radii == operation.Radii
         && Depth == operation.Depth
         && Angle == operation.Angle;
 
@@ -50,7 +49,7 @@ internal sealed class ReliefDrawOperation(
 
     internal void Draw(SKCanvas canvas, float opacity = 1)
     {
-        Size size = Bounds.Size;
+        Size size = Shape.Size;
         SKRuntimeEffect effect = ReliefShader.Effect;
 
         using SKShader fill = ReliefBrushConverter.Create(Background, size);
@@ -64,46 +63,20 @@ internal sealed class ReliefDrawOperation(
 
     private SKRuntimeEffectUniforms CreateUniforms(SKRuntimeEffect effect, SKMatrix matrix, float opacity)
     {
-        Size size = Bounds.Size;
+        Size size = Shape.Size;
         double maximumDepth = Math.Min(size.Width, size.Height) / 2;
 
         return new SKRuntimeEffectUniforms(effect)
         {
             ["size"] = new[] { (float)size.Width, (float)size.Height },
-            ["radii"] = GetNormalizedRadii(size),
-            ["exponent"] = (float)(2 + Smoothing),
+            ["radii"] = new[] { (float)Shape.Radii.TopLeft, (float)Shape.Radii.TopRight, (float)Shape.Radii.BottomRight, (float)Shape.Radii.BottomLeft },
+            ["exponent"] = (float)Shape.Exponent,
             ["depth"] = (float)Math.Clamp(Depth, -maximumDepth, maximumDepth),
             ["strength"] = (float)Math.Min(Strength, 100),
             ["light"] = GetLightDirection(),
             ["aa"] = (float)(0.75 / GetPixelScale(matrix)),
             ["opacity"] = opacity
         };
-    }
-
-    private float[] GetNormalizedRadii(Size size)
-    {
-        double scale = 1;
-
-        LimitScale(size.Width, Radii.TopLeft + Radii.TopRight);
-        LimitScale(size.Width, Radii.BottomLeft + Radii.BottomRight);
-        LimitScale(size.Height, Radii.TopLeft + Radii.BottomLeft);
-        LimitScale(size.Height, Radii.TopRight + Radii.BottomRight);
-
-        return
-        [
-            (float)(Radii.TopLeft * scale),
-            (float)(Radii.TopRight * scale),
-            (float)(Radii.BottomRight * scale),
-            (float)(Radii.BottomLeft * scale)
-        ];
-
-        void LimitScale(double extent, double radiiSum)
-        {
-            if (radiiSum > 0)
-            {
-                scale = Math.Min(scale, extent / radiiSum);
-            }
-        }
     }
 
     private float[] GetLightDirection()
