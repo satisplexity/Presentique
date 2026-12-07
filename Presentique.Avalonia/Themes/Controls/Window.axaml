@@ -235,6 +235,26 @@
             Value="True"/>
 
         <Setter
+            Property="Depth"
+            Value="-3"/>
+
+        <Setter
+            Property="LightAngle"
+            Value="0"/>
+
+        <Setter
+            Property="CornerRadius"
+            Value="20"/>
+
+        <Setter
+            Property="CornerSmoothing"
+            Value="2"/>
+
+        <Setter
+            Property="LightStrength"
+            Value="0.5"/>           
+
+        <Setter
             Property="Template">
             
             <ControlTemplate
@@ -243,15 +263,25 @@
                 <Grid>
                     
                     <controls:ReliefSurface
-                        Depth="{TemplateBinding Depth}"
+                        Depth="3"
                         Background="{TemplateBinding Background}"
-                        CornerRadius="{TemplateBinding CornerRadius}"
+                        CornerRadius="20"
                         CornerSmoothing="{TemplateBinding CornerSmoothing}"
                         LightStrength="{TemplateBinding LightStrength}"
                         LightAngle="0"/>
                     
+                    <controls:ReliefSurface
+                        Depth="-2"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="18"
+                        CornerSmoothing="{TemplateBinding CornerSmoothing}"
+                        LightStrength="{TemplateBinding LightStrength}"
+                        LightAngle="0"
+                        Margin="4"/>
+
                     <ContentControl
-                        Content="{TemplateBinding Content}"/>
+                        Content="{TemplateBinding Content}"
+                        Margin="5"/>
 
                     <Border
                             Theme="{StaticResource Border.Resize.W}"/>

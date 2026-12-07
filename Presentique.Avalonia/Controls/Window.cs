@@ -5,8 +5,10 @@ namespace Presentique.Avalonia.Controls;
 
 public class Window : AvaloniaControls.Window
 {
+    protected override Type StyleKeyOverride => typeof(Window);
+
     public static readonly StyledProperty<double> CornerSmoothingProperty =
-        AvaloniaProperty.Register<Button, double>(nameof(CornerSmoothing), 2);
+        AvaloniaProperty.Register<Window, double>(nameof(CornerSmoothing), 2);
 
     public double CornerSmoothing
     {
@@ -15,7 +17,7 @@ public class Window : AvaloniaControls.Window
     }
 
     public static readonly StyledProperty<double> DepthProperty =
-        AvaloniaProperty.Register<Button, double>(nameof(Depth), 1);
+        AvaloniaProperty.Register<Window, double>(nameof(Depth), 1);
 
     public double Depth
     {
@@ -24,7 +26,7 @@ public class Window : AvaloniaControls.Window
     }
 
     public static readonly StyledProperty<double> LightStrengthProperty =
-        AvaloniaProperty.Register<Button, double>(nameof(LightStrength), 1);
+        AvaloniaProperty.Register<Window, double>(nameof(LightStrength), 1);
 
     public double LightStrength
     {
@@ -33,7 +35,7 @@ public class Window : AvaloniaControls.Window
     }
 
     public static readonly StyledProperty<double> LightAngleProperty =
-        AvaloniaProperty.Register<Button, double>(nameof(LightAngle), 45);
+        AvaloniaProperty.Register<Window, double>(nameof(LightAngle), 45);
 
     public double LightAngle
     {
