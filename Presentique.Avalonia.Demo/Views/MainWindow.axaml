@@ -8,7 +8,7 @@
         Title="Presentique.Avalonia.Demo">
     <Design.DataContext><vm:MainViewModel /></Design.DataContext>
     <StackPanel Margin="24" Spacing="16">
-        <controls:ActionButton Content="+" HorizontalContentAlignment="Center" Width="40" Height="40"/>
+        <controls:Button Content="+" HorizontalContentAlignment="Center" Width="40" Height="40"/>
         
         <Grid Width="500"
               Height="40">
@@ -134,20 +134,20 @@
                         HorizontalAlignment="Center"
                         Spacing="10">
                 
-               <controls:ActionButton Width="40"
+               <controls:Button Width="40"
                                       Height="40"
                                       Background="#C8C"/>
-                <controls:ActionButton Width="40"
+                <controls:Button Width="40"
                                       Height="40"/>
-                <controls:ActionButton Width="40"
+                <controls:Button Width="40"
                                       Height="40"/>
-                <controls:ActionButton Width="40"
+                <controls:Button Width="40"
                                       Height="40"/>
-                <controls:ActionButton Width="40"
+                <controls:Button Width="40"
                                       Height="40"/>
-                <controls:ActionButton Width="40"
+                <controls:Button Width="40"
                                       Height="40"/>
-                <controls:ActionButton Width="40"
+                <controls:Button Width="40"
                                       Height="40"/>
 
             </StackPanel>

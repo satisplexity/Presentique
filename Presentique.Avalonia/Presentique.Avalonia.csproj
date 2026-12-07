@@ -13,7 +13,6 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Rendering\Relief.sksl" LogicalName="Presentique.Avalonia.Rendering.Relief.sksl" />
-    <Folder Include="Themes\" />
   </ItemGroup>
 
 </Project>
