@@ -7,13 +7,25 @@
         x:Key="{x:Type controls:Button}"
         TargetType="controls:Button">
         
-        <!-- Generic -->
-        <Setter Property="Width" Value="300"/>
-        <Setter Property="Height" Value="50"/>
-        <Setter Property="RenderTransform" Value="translateY(0px) scaleY(1)"/>
+        <Setter
+            Property="Width"
+            Value="300"/>
 
-        <!-- Transitions -->
-        <Setter Property="Transitions">
+        <Setter
+            Property="Height"
+            Value="50"/>
+
+        <Setter
+            Property="RenderTransform"
+            Value="translateY(0px) scaleY(1)"/>
+
+        <Setter
+            Property="RenderTransformOrigin"
+            Value="50%, 50%"/>
+
+        <Setter
+            Property="Transitions">
+
             <Transitions>
 
                 <BrushTransition
@@ -31,65 +43,100 @@
                     Duration="0:0:0.15"
                     Easing="CubicEaseOut"/>
 
-                <DoubleTransition Property="Depth"
-                                  Duration="0:0:0.2"
-                                  Easing="SineEaseOut"/>
+                <DoubleTransition
+                    Property="Depth"
+                    Duration="0:0:0.2"
+                    Easing="BackEaseOut"/>
 
             </Transitions>
+
         </Setter>
 
-        <!-- Default -->
-        <Setter Property="Background" Value="#333"/>
-        <Setter Property="Foreground" Value="#CCCCEE"/>
+        <Setter
+            Property="Background"
+            Value="#333"/>
 
-        <Setter Property="Depth"
-                Value="5"/>
+        <Setter
+            Property="Foreground"
+            Value="#CCCCEE"/>
 
-        <Setter Property="CornerSmoothing"
-                Value="1.5"/>
+        <Setter
+            Property="Depth"
+            Value="4"/>
 
-        <Setter Property="CornerRadius"
-                Value="20"/>
+        <Setter
+            Property="CornerSmoothing"
+            Value="1.5"/>
 
-        <!-- Template -->
-        <Setter Property="Template">
+        <Setter
+            Property="CornerRadius"
+            Value="20"/>
+
+        <Setter
+            Property="Template">
+
             <ControlTemplate>
 
-                <Grid Background="Transparent">
+                <Grid
+                    Background="Transparent">
                    
-                    <controls:ReliefSurface Depth="{TemplateBinding Depth}"
-                                            Background="{TemplateBinding Background}"
-                                            CornerRadius="{TemplateBinding CornerRadius}"
-                                            CornerSmoothing="{TemplateBinding CornerSmoothing}"
-                                            LightAngle="0"/>
+                    <controls:ReliefSurface
+                        Depth="{TemplateBinding Depth}"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        CornerSmoothing="{TemplateBinding CornerSmoothing}"
+                        LightStrength="{TemplateBinding LightStrength}"
+                        LightAngle="0"/>
 
-                    <ContentPresenter Content="{TemplateBinding Content}"
-                                      Margin="20"
-                                      IsHitTestVisible="False"
-                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                    <ContentPresenter
+                        Content="{TemplateBinding Content}"
+                        Margin="20"
+                        IsHitTestVisible="False"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
 
                 </Grid>
 
             </ControlTemplate>
+
         </Setter>
 
-        <!-- Hover -->
-        <Style Selector="^:pointerover">
+        <Style
+            Selector="^:pointerover">
 
-            <Setter Property="Background"
-                    Value="#2b2b2b"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter
+                Property="Foreground"
+                Value="#FFFFFF"/>
+
+            <Setter
+                Property="Depth"
+                Value="5"/>
+
+            <Setter
+                Property="RenderTransform"
+                Value="translateY(-2px) scaleY(1.05)"/>
+
         </Style>
 
-        <!-- Pressed -->
-        <Style Selector="^:pressed">
-            <Setter Property="Background"
-                    Value="#292929"/>
-            <Setter Property="Foreground" Value="#BBB"/>
-            <Setter Property="Depth"
-                    Value="-3"/>
-            <Setter Property="RenderTransform" Value="translateY(2px) scaleY(0.95)"/>
-            </Style>
+        <Style
+            Selector="^:pressed">
+
+            <Setter
+                Property="Background"
+                Value="#292929"/>
+
+            <Setter
+                Property="Foreground"
+                Value="#BBB"/>
+
+            <Setter
+                Property="Depth"
+                Value="-3"/>
+
+            <Setter
+                Property="RenderTransform"
+                Value="translateY(2px) scaleY(0.95)"/>
+        
+        </Style>
 
     </ControlTheme>
 

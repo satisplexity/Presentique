@@ -1,10 +1,9 @@
-<Window xmlns="https://github.com/avaloniaui"
+<controls:Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Presentique.Avalonia.Demo.ViewModels"
         xmlns:controls="using:Presentique.Avalonia.Controls"
         x:Class="Presentique.Avalonia.Demo.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Background="#191919" Icon="/Assets/avalonia-logo.ico"
         Title="Presentique.Avalonia.Demo">
     <Design.DataContext><vm:MainViewModel /></Design.DataContext>
     <StackPanel Margin="24" Spacing="16">
@@ -178,4 +177,4 @@
         </controls:ReliefSurface>
 
     </StackPanel>
-</Window>
+</controls:Window>
