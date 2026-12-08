@@ -7,6 +7,7 @@ uniform float strength;
 uniform float3 light;
 uniform float aa;
 uniform float opacity;
+uniform float overlay;
 
 // First-order signed distance to a superellipse in a corner's local coordinates.
 float corner(float2 q, float r) {
@@ -26,14 +27,24 @@ float distanceToEdge(float2 p) {
     return d;
 }
 half4 main(float2 p) {
+    // This inner rectangle lies beyond both the bevel and all four corner regions.
+    if (overlay > 0) {
+        float inset = max(abs(depth), max(max(radii.x, radii.y), max(radii.z, radii.w)));
+        float2 edge = min(p, size - p);
+        if (min(edge.x, edge.y) >= inset) return half4(0);
+    }
     float d = distanceToEdge(p);
     float coverage = 1 - smoothstep(-aa, aa, d);
     if (coverage <= 0) return half4(0);
-    half4 sampleColor = background.eval(p);
+    float width = abs(depth);
+    bool bevel = width > 0 && d > -width && strength > 0;
+    if (overlay > 0 && (!bevel || d >= 0)) return half4(0);
+
+    // Calibrate the source-over highlight/shadow against a neutral mid-gray face.
+    half4 sampleColor = overlay > 0 ? half4(0.5, 0.5, 0.5, 1) : background.eval(p);
     float alpha = float(sampleColor.a);
     float3 color = float3(sampleColor.rgb) / max(alpha, 0.00001);
-    float width = abs(depth);
-    if (width > 0 && d > -width && strength > 0) {
+    if (bevel) {
         float epsilon = max(aa * 0.25, 0.001);
         float2 gradient = float2(
             distanceToEdge(p + float2(epsilon, 0)) - distanceToEdge(p - float2(epsilon, 0)),
@@ -52,6 +63,12 @@ half4 main(float2 p) {
         linearColor = linearColor * illumination
             + float3(0.08 * strength / (1 + strength) * (specular - flatSpecular));
         color = pow(clamp(linearColor, float3(0), float3(1)), float3(1.0 / 2.2));
+    }
+    if (overlay > 0) {
+        float change = 2 * (color.r - 0.5);
+        // Fade inward at the silhouette, leaving the background's analytic AA intact.
+        float a = abs(change) * smoothstep(0, aa, -d) * opacity;
+        return half4(float3(change > 0 ? a : 0), a);
     }
     return half4(color * alpha, alpha) * half(coverage * opacity);
 }

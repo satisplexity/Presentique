@@ -260,33 +260,69 @@
             <ControlTemplate
                 TargetType="controls:Window">
                 
-                <Grid>
+                <controls:ReliefSurface
+                    Depth="3"
+                    CornerRadius="20"
+                    CornerSmoothing="1"
+                    Background="#242424"
+                    LightStrength="1"
+                    LightAngle="0">
                     
-                    <controls:ReliefSurface
-                        Depth="3"
-                        Background="{TemplateBinding Background}"
-                        CornerRadius="20"
-                        CornerSmoothing="{TemplateBinding CornerSmoothing}"
-                        LightStrength="{TemplateBinding LightStrength}"
-                        LightAngle="0"/>
-                    
-                    <controls:ReliefSurface
-                        Depth="-2"
-                        Background="{TemplateBinding Background}"
-                        CornerRadius="18"
-                        CornerSmoothing="{TemplateBinding CornerSmoothing}"
-                        LightStrength="{TemplateBinding LightStrength}"
-                        LightAngle="0"
-                        Margin="4"
-                        Padding="1">
+                    <Grid>
+                        
+                        <Grid
+                            RowDefinitions="60, *"
+                            Margin="5">
+                            
+                            <Grid
+                                ColumnDefinitions="auto, *, auto">
+                                
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="5">
+                                    
+                                    <Image
+                                        Source="{TemplateBinding Icon}"/>
 
-                        <ContentControl
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                                    <TextBlock
+                                        Text="{TemplateBinding Title}"/>
 
-                    </controls:ReliefSurface>
+                                </StackPanel>
 
-                    <Border
+                                <StackPanel
+                                    Grid.Column="2"
+                                    Orientation="Horizontal"
+                                    Spacing="5">
+                                    
+                                    <controls:Button/>
+
+                                    <controls:Button/>
+
+                                    <controls:Button/>
+
+                                </StackPanel>
+
+                            </Grid>
+
+                            <controls:ReliefSurface
+                                Depth="-3"
+                                CornerRadius="15"
+                                Background="#191919"
+                                LightStrength="0.5"
+                                LightAngle="0"
+                                CornerSmoothing="1"
+                                ClipToBounds="True"
+                                ReliefPlacement="Foreground"
+                                Grid.Row="1">
+                                
+                                <ContentPresenter
+                                    Content="{TemplateBinding Content}"/>
+
+                            </controls:ReliefSurface>
+
+                        </Grid>
+                        
+                        <Border
                             Theme="{StaticResource Border.Resize.W}"/>
 
                         <Border
@@ -310,7 +346,9 @@
                         <Border
                             Theme="{StaticResource Border.Resize.SE}"/>
 
-                </Grid>
+                    </Grid>
+
+                </controls:ReliefSurface>
 
             </ControlTemplate>
 

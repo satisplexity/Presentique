@@ -8,7 +8,7 @@ namespace Presentique.Avalonia.Rendering;
 
 internal sealed class ReliefDrawOperation(
     Rect bounds,
-    IBrush background,
+    IBrush? background,
     CornerRadius radii,
     double smoothing,
     double depth,
@@ -17,7 +17,7 @@ internal sealed class ReliefDrawOperation(
 {
     public Rect Bounds { get; } = bounds;
 
-    private IBrush Background { get; } = background;
+    private IBrush? Background { get; } = background;
     private SuperellipseGeometry Shape { get; } = SuperellipseGeometry.Create(bounds.Size, radii, smoothing);
 
     private double Depth { get; } = depth;
@@ -26,11 +26,11 @@ internal sealed class ReliefDrawOperation(
 
     public void Dispose() { }
 
-    public bool HitTest(Point p) => Shape.Contains(p);
+    public bool HitTest(Point p) => Background is not null && Shape.Contains(p);
 
     public bool Equals(ICustomDrawOperation? other)
         => other is ReliefDrawOperation operation
-        && Background.Equals(operation.Background)
+        && Equals(Background, operation.Background)
         && Shape == operation.Shape
         && Strength == operation.Strength
         && Bounds == operation.Bounds
@@ -52,9 +52,9 @@ internal sealed class ReliefDrawOperation(
         Size size = Shape.Size;
         SKRuntimeEffect effect = ReliefShader.Effect;
 
-        using SKShader fill = ReliefBrushConverter.Create(Background, size);
-        SKRuntimeEffectUniforms uniforms = CreateUniforms(effect, canvas.TotalMatrix, opacity);
-        var children = new SKRuntimeEffectChildren(effect) { ["background"] = fill };
+        using SKShader? fill = Background is null ? null : ReliefBrushConverter.Create(Background, size);
+        using SKRuntimeEffectUniforms uniforms = CreateUniforms(effect, canvas.TotalMatrix, opacity);
+        using var children = new SKRuntimeEffectChildren(effect) { ["background"] = fill };
         using SKShader shader = effect.ToShader(uniforms, children);
         using var paint = new SKPaint { Shader = shader, IsAntialias = true };
 
@@ -75,6 +75,7 @@ internal sealed class ReliefDrawOperation(
             ["strength"] = (float)Math.Min(Strength, 100),
             ["light"] = GetLightDirection(),
             ["aa"] = (float)(0.75 / GetPixelScale(matrix)),
+            ["overlay"] = Background is null ? 1f : 0f,
             ["opacity"] = opacity
         };
     }

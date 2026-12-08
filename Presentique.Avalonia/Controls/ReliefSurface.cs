@@ -11,6 +11,18 @@ public class ReliefSurface : Control
     private Decorator? contentHost;
     private SuperellipseGeometry cachedShape;
     private Geometry? cachedClip;
+    private ForegroundLayer? foreground;
+
+    /// <summary>Identifies the position of the bevel relative to the child.</summary>
+    public static readonly StyledProperty<ReliefPlacement> ReliefPlacementProperty =
+        AvaloniaProperty.Register<ReliefSurface, ReliefPlacement>(nameof(ReliefPlacement), ReliefPlacement.Background);
+
+    /// <summary>Gets or sets the position of the bevel. The default lights the background.</summary>
+    public ReliefPlacement ReliefPlacement
+    {
+        get => GetValue(ReliefPlacementProperty);
+        set => SetValue(ReliefPlacementProperty, value);
+    }
 
     public static readonly StyledProperty<Control?> ChildProperty =
         AvaloniaProperty.Register<ReliefSurface, Control?>(nameof(Child));
@@ -104,9 +116,7 @@ public class ReliefSurface : Control
             BackgroundProperty, 
             CornerRadiusProperty, 
             CornerSmoothingProperty,
-            DepthProperty, 
-            LightStrengthProperty,
-            LightAngleProperty);
+            ReliefPlacementProperty);
 
         AffectsMeasure<ReliefSurface>(ChildProperty, PaddingProperty);
     }
@@ -138,6 +148,41 @@ public class ReliefSurface : Control
                 && change.GetOldValue<Rect>().Size != Bounds.Size))
         {
             UpdateClip();
+        }
+
+        if (change.Property == ReliefPlacementProperty || change.Property == ChildProperty)
+        {
+            UpdateForeground();
+        }
+
+        if (change.Property == DepthProperty || change.Property == LightAngleProperty
+            || change.Property == LightStrengthProperty)
+        {
+            Control lightingTarget = (Control?)foreground ?? this;
+            lightingTarget.InvalidateVisual();
+        }
+        else if (change.Property == CornerRadiusProperty || change.Property == CornerSmoothingProperty)
+        {
+            foreground?.InvalidateVisual();
+        }
+    }
+
+    private void UpdateForeground()
+    {
+        bool needsLayer = ReliefPlacement == ReliefPlacement.Foreground && Child is not null;
+        if (needsLayer && foreground is null)
+        {
+            foreground = new ForegroundLayer(this) { IsHitTestVisible = false, Focusable = false };
+            VisualChildren.Add(foreground);
+            foreground.Measure(Bounds.Size);
+            foreground.Arrange(new Rect(Bounds.Size));
+            InvalidateVisual();
+        }
+        else if (!needsLayer && foreground is not null)
+        {
+            VisualChildren.Remove(foreground);
+            foreground = null;
+            InvalidateVisual();
         }
     }
 
@@ -177,6 +222,8 @@ public class ReliefSurface : Control
     protected override Size ArrangeOverride(Size finalSize)
     {
         contentHost?.Arrange(new Rect(finalSize));
+        foreground?.Measure(finalSize);
+        foreground?.Arrange(new Rect(finalSize));
         return finalSize;
     }
 
@@ -194,8 +241,20 @@ public class ReliefSurface : Control
             Background.ToImmutable(),
             CornerRadius,
             CornerSmoothing, 
-            Depth,
+            foreground is null ? Depth : 0,
             LightStrength, 
             LightAngle));
+    }
+
+    private sealed class ForegroundLayer(ReliefSurface owner) : Control
+    {
+        public override void Render(DrawingContext context)
+        {
+            if (Bounds.Width > 0 && Bounds.Height > 0 && owner.Depth != 0 && owner.LightStrength > 0)
+            {
+                context.Custom(new ReliefDrawOperation(new Rect(Bounds.Size), null,
+                    owner.CornerRadius, owner.CornerSmoothing, owner.Depth, owner.LightStrength, owner.LightAngle));
+            }
+        }
     }
 }

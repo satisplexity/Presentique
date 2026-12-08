@@ -163,3 +163,90 @@ surface.Measure(size);
 surface.Arrange(new Rect(0, 0, 160, 90));
 Check(!ReferenceEquals(cached, host.Clip), "A size change must replace the clip.");
 Console.WriteLine("PASS: shader/clip agreement, normalization, extreme radii, padding and clip caching.");
+
+static SKBitmap RenderSurface(ReliefSurface target, Size extent)
+{
+    target.Measure(extent);
+    target.Arrange(new Rect(extent));
+    using var snapshot = new Avalonia.Media.Imaging.RenderTargetBitmap(
+        new PixelSize((int)extent.Width, (int)extent.Height));
+    snapshot.Render(target);
+    using var stream = new MemoryStream();
+    snapshot.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    stream.Position = 0;
+    return SKBitmap.Decode(stream);
+}
+
+var content = new Border { Background = Brushes.CornflowerBlue };
+var placementSurface = new ReliefSurface
+{
+    Background = Brushes.Red,
+    CornerRadius = new CornerRadius(0, 40, 30, 20),
+    Child = content,
+    Depth = 16,
+    LightAngle = 0
+};
+Check(placementSurface.ReliefPlacement == ReliefPlacement.Background, "Background must be the default.");
+using var behind = RenderSurface(placementSurface, size);
+var placementHost = (Decorator)placementSurface.GetVisualChildren().Single();
+var originalClip = placementHost.Clip;
+Rect originalBounds = content.Bounds;
+placementSurface.ReliefPlacement = ReliefPlacement.Foreground;
+using var above = RenderSurface(placementSurface, size);
+var layer = (Control)placementSurface.GetVisualChildren().Last();
+Check(!layer.IsHitTestVisible && !layer.Focusable && layer.Bounds.Size == size, "Overlay must be passive and cover the surface.");
+Check(content == placementSurface.Child && content.Bounds == originalBounds && originalClip == placementHost.Clip,
+    "Changing placement must preserve content, layout and clip.");
+var center = behind.GetPixel(100, 60);
+Check(above.GetPixel(100, 60) == center && above.GetPixel(198, 1).Alpha == 0, "Overlay must preserve center and clipped corner.");
+Check(behind.GetPixel(100, 118) == center && Brightness(above.GetPixel(100, 118)) < Brightness(center),
+    "Foreground bevel must shade opaque content.");
+placementSurface.Depth = -16;
+using var inverted = RenderSurface(placementSurface, size);
+Check(Brightness(inverted.GetPixel(100, 1)) < Brightness(inverted.GetPixel(100, 118)), "Inset must reverse the bevel.");
+Check(placementHost.Clip == originalClip, "Animated depth must reuse the clip.");
+placementSurface.Depth = 0;
+using var zeroDepth = RenderSurface(placementSurface, size);
+placementSurface.Depth = 16;
+placementSurface.LightStrength = 0;
+using var zeroLight = RenderSurface(placementSurface, size);
+Check(zeroDepth.GetPixel(100, 118) == center && zeroLight.GetPixel(100, 118) == center, "Disabled bevel must be invisible.");
+placementSurface.LightStrength = 2;
+placementSurface.ClipContent = false;
+foreach (ReliefPlacement placement in Enum.GetValues<ReliefPlacement>())
+{
+    placementSurface.ReliefPlacement = placement;
+    using var unclipped = RenderSurface(placementSurface, size);
+    Check(unclipped.GetPixel(198, 1) == center, "Unclipped child outside the silhouette must retain its color.");
+}
+placementSurface.ClipContent = true;
+Check(originalClip == placementHost.Clip, "Re-enabling clipping across placement changes must reuse the clip.");
+placementSurface.Child = new ReliefSurface { Background = new SolidColorBrush(Colors.Green, 0.5) };
+foreach (IBrush? brush in new IBrush?[] { null, Brushes.Transparent, new SolidColorBrush(Colors.Red, 0.5) })
+{
+    placementSurface.Background = brush;
+    placementSurface.ReliefPlacement = ReliefPlacement.Background;
+    using var flatCenter = RenderSurface(placementSurface, new Size(160, 90));
+    placementSurface.ReliefPlacement = ReliefPlacement.Foreground;
+    using var litCenter = RenderSurface(placementSurface, new Size(160, 90));
+    Check(flatCenter.GetPixel(80, 45) == litCenter.GetPixel(80, 45) && litCenter.GetPixel(158, 1).Alpha == 0,
+        "Resized nested translucent content must retain its center and silhouette.");
+}
+placementSurface.ReliefPlacement = ReliefPlacement.Background;
+Check(placementSurface.GetVisualChildren().Single() == placementHost, "Background mode must remove the overlay.");
+Console.WriteLine("PASS: composed foreground pixels, inversion, transparency, clipping, layer order, input flags, resize and placement switching.");
+
+using var edgePass = new ReliefDrawOperation(new Rect(size), null, new CornerRadius(20), 2, 16, 2, 0);
+using var opacityBitmap = new SKBitmap(200, 120);
+using (var canvas = new SKCanvas(opacityBitmap))
+{
+    canvas.Clear(SKColors.Transparent);
+    edgePass.Draw(canvas);
+    byte fullAlpha = opacityBitmap.GetPixel(100, 118).Alpha;
+    canvas.Clear(SKColors.Transparent);
+    edgePass.Draw(canvas, 0.5f);
+    Check(fullAlpha > 0 && Math.Abs(2 * opacityBitmap.GetPixel(100, 118).Alpha - fullAlpha) <= 2,
+        "Foreground lighting must respect inherited opacity.");
+    Check(opacityBitmap.GetPixel(100, 60).Alpha == 0 && opacityBitmap.GetPixel(0, 0).Alpha == 0,
+        "An isolated edge pass must be transparent in the center and outside the shape.");
+}

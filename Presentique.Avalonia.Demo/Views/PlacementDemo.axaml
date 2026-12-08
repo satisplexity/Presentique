@@ -1,0 +1,122 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Presentique.Avalonia.Controls"
+    x:Class="Presentique.Avalonia.Demo.Views.PlacementDemo"
+    MinWidth="460"
+    MaxWidth="580">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ImageSample">
+            <Grid Background="#45455A">
+                <Image Source="/Assets/PresentiqueIcon.png" Stretch="UniformToFill"/>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="GradientSample">
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,70%">
+                        <GradientStop Color="#499AC4" Offset="0"/>
+                        <GradientStop Color="#A78BD0" Offset="0.5"/>
+                        <GradientStop Color="#A65171" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+        </DataTemplate>
+        <DataTemplate x:Key="SolidSample">
+            <Border Background="#8787BA"/>
+        </DataTemplate>
+        <DataTemplate x:Key="InteractiveSample">
+            <Grid Background="#424254">
+                <StackPanel Margin="20" VerticalAlignment="Center" Spacing="6">
+                    <ToggleButton Content="Toggle"/>
+                    <TextBox PlaceholderText="Type here"/>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="#EEEEF4"/>
+        </Style>
+        <Style Selector="controls|ReliefSurface.sample">
+            <Setter Property="Background" Value="#373747"/>
+            <Setter Property="Height" Value="130"/>
+            <Setter Property="Depth" Value="{Binding #DepthSlider.Value}"/>
+            <Setter Property="LightAngle" Value="{Binding #AngleSlider.Value}"/>
+            <Setter Property="LightStrength" Value="{Binding #StrengthSlider.Value}"/>
+            <Setter Property="CornerSmoothing" Value="{Binding #SmoothSlider.Value}"/>
+            <Setter Property="ClipContent" Value="{Binding #ClipToggle.IsChecked, TargetNullValue=True}"/>
+        </Style>
+        <Style Selector="controls|ReliefSurface.animated">
+            <Style.Animations>
+                <Animation Duration="0:0:2" IterationCount="Infinite" PlaybackDirection="Alternate">
+                    <KeyFrame Cue="0%"><Setter Property="Depth" Value="-30"/></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Depth" Value="30"/></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="controls|ReliefSurface.foreground">
+            <Setter Property="ReliefPlacement" Value="Foreground"/>
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="8">
+        <TextBlock Text="ReliefSurface · Relief placement" FontSize="20"/>
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+            <TextBlock Text="Background Relief"/>
+            <TextBlock Grid.Column="1" Text="Foreground Relief"/>
+            <controls:ReliefSurface
+                x:Name="BackSample"
+                Grid.Row="1"
+                Classes="sample"
+                Classes.animated="{Binding #AnimateToggle.IsChecked, TargetNullValue=False}">
+                <ContentControl x:Name="BackContent" Content="Sample"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+            </controls:ReliefSurface>
+            <controls:ReliefSurface
+                x:Name="FrontSample"
+                Grid.Row="1"
+                Grid.Column="1"
+                Classes="sample"
+                ReliefPlacement="Foreground"
+                Classes.animated="{Binding #AnimateToggle.IsChecked, TargetNullValue=False}">
+                <ContentControl x:Name="FrontContent" Content="Sample"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+            </controls:ReliefSurface>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <ComboBox x:Name="ContentType" SelectedIndex="0">
+                <ComboBoxItem Content="Image"/>
+                <ComboBoxItem Content="Gradient"/>
+                <ComboBoxItem Content="SolidColor"/>
+                <ComboBoxItem Content="InteractiveContent"/>
+            </ComboBox>
+            <CheckBox x:Name="ClipToggle" Content="Clip content" IsChecked="True"/>
+            <CheckBox x:Name="AnimateToggle" Content="Animate depth"/>
+        </StackPanel>
+        <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <TextBlock Text="Depth"/>
+            <Slider Grid.Column="1" x:Name="DepthSlider" Minimum="-30" Maximum="30" Value="14"/>
+            <TextBlock Grid.Row="1" Text="Light strength"/>
+            <Slider Grid.Row="1" Grid.Column="1" x:Name="StrengthSlider" Maximum="3" Value="1.5"/>
+            <TextBlock Grid.Row="2" Text="Light angle"/>
+            <Slider Grid.Row="2" Grid.Column="1" x:Name="AngleSlider" Maximum="360" Value="45"/>
+            <TextBlock Grid.Row="3" Text="Corner radius"/>
+            <Slider Grid.Row="3" Grid.Column="1" x:Name="RadiusSlider" Maximum="100" Value="32"/>
+            <TextBlock Grid.Row="4" Text="Corner smoothing"/>
+            <Slider Grid.Row="4" Grid.Column="1" x:Name="SmoothSlider" Maximum="10" Value="2"/>
+        </Grid>
+        <CheckBox x:Name="PlacementToggle" Content="Foreground relief on the editable surface"/>
+        <controls:ReliefSurface
+            Background="#484858"
+            Depth="14"
+            LightStrength="2"
+            CornerRadius="20"
+            Height="64"
+            Classes.foreground="{Binding #PlacementToggle.IsChecked, TargetNullValue=False}">
+            <Grid Background="#5B5877">
+                <TextBox Margin="24,0" VerticalAlignment="Center" PlaceholderText="Type, then switch placement"/>
+            </Grid>
+        </controls:ReliefSurface>
+    </StackPanel>
+</UserControl>
