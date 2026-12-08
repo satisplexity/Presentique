@@ -1,42 +1,98 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
-using Avalonia.Input;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Presentique.Avalonia.Animations;
 using AvaloniaControls = Avalonia.Controls;
 
 namespace Presentique.Avalonia.Controls;
 
 public class Window : AvaloniaControls.Window
 {
+    private readonly WindowAnimator animator;
+
+    static Window()
+    {
+        WindowDecorationsProperty.OverrideDefaultValue<Window>(
+            OperatingSystem.IsWindows()
+            ? WindowDecorations.None 
+            : WindowDecorations.None);
+
+        if (OperatingSystem.IsWindows())
+        {
+            TransparencyLevelHintProperty.OverrideDefaultValue<Window>([WindowTransparencyLevel.Transparent]);
+        }
+    }
+
     public Window()
     {
+        animator = new WindowAnimator(this);
         AddHandler(Button.ClickEvent, OnCaptionButtonClick);
+    }
+
+    public static readonly StyledProperty<bool> IsWindowAnimationEnabledProperty =
+        AvaloniaProperty.Register<Window, bool>(nameof(IsWindowAnimationEnabled), true);
+
+    public static readonly StyledProperty<TimeSpan> WindowAnimationDelayProperty =
+        AvaloniaProperty.Register<Window, TimeSpan>(nameof(WindowAnimationDelay),
+            TimeSpan.FromMilliseconds(100), validate: value => value >= TimeSpan.Zero);
+
+    public static readonly StyledProperty<TimeSpan> WindowAnimationDurationProperty =
+        AvaloniaProperty.Register<Window, TimeSpan>(nameof(WindowAnimationDuration),
+            TimeSpan.FromMilliseconds(400), validate: value => value >= TimeSpan.Zero);
+
+    public bool IsWindowAnimationEnabled
+    {
+        get => GetValue(IsWindowAnimationEnabledProperty);
+        set => SetValue(IsWindowAnimationEnabledProperty, value);
+    }
+
+    public TimeSpan WindowAnimationDelay
+    {
+        get => GetValue(WindowAnimationDelayProperty);
+        set => SetValue(WindowAnimationDelayProperty, value);
+    }
+
+    public TimeSpan WindowAnimationDuration
+    {
+        get => GetValue(WindowAnimationDurationProperty);
+        set => SetValue(WindowAnimationDurationProperty, value);
+    }
+
+    internal Control? AnimationSurface { get; private set; }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        animator.Cancel();
+        base.OnApplyTemplate(e);
+        AnimationSurface = e.NameScope.Find<Control>("PART_AnimationSurface");
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        animator.Attach();
+        base.OnOpened(e);
+    }
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        animator.Cancel();
+        base.OnClosing(e);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        animator.Detach();
+        base.OnClosed(e);
     }
 
     private void OnCaptionButtonClick(object? sender, RoutedEventArgs e)
     {
-        if (e.Source is not Button button || button.TemplatedParent != this)
-            return;
-
-        switch (WindowDecorationProperties.GetElementRole(button))
+        if (e.Source is Button button && button.TemplatedParent == this)
         {
-            case WindowDecorationsElementRole.MinimizeButton when CanMinimize:
-                SetCurrentValue(WindowStateProperty, WindowState.Minimized);
-                break;
-            case WindowDecorationsElementRole.MaximizeButton when CanResize && CanMaximize:
-                SetCurrentValue(WindowStateProperty, WindowState == WindowState.Maximized
-                    ? WindowState.Normal
-                    : WindowState.Maximized);
-                break;
-            case WindowDecorationsElementRole.CloseButton:
-                Close();
-                break;
-            default:
-                return;
+            e.Handled = animator.Request(WindowDecorationProperties.GetElementRole(button));
         }
-
-        e.Handled = true;
     }
 
     protected override Type StyleKeyOverride => typeof(Window);

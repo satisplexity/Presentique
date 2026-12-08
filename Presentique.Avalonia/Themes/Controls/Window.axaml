@@ -227,10 +227,6 @@
             Value="CenterScreen"/>
 
         <Setter
-            Property="WindowDecorations"
-            Value="None"/>
-
-        <Setter
             Property="ExtendClientAreaToDecorationsHint"
             Value="True"/>
 
@@ -265,6 +261,7 @@
                 TargetType="controls:Window">
                 
                 <controls:ReliefSurface
+                    x:Name="PART_AnimationSurface"
                     Depth="3"
                     CornerRadius="20"
                     CornerSmoothing="1"
