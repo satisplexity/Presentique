@@ -216,7 +216,7 @@
         
          <Setter
             Property="Background"
-            Value="#222"/>
+            Value="Transparent"/>
 
         <Setter
             Property="CanResize"

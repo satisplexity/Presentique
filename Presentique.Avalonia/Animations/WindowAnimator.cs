@@ -14,26 +14,23 @@ namespace Presentique.Avalonia.Animations;
 internal sealed class WindowAnimator
 {
     private readonly Window window;
-    private readonly DispatcherTimer timer = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
+    private bool framePending;
     private readonly Stopwatch clock = new();
     private nint hwnd;
     private Role action;
     private WindowState initialState;
     private TimeSpan delay, duration;
     private PixelRect start, end;
-    private PixelRect? resetBounds;
-    private WindowsWindowInterop.NativeRect? normalPlacement;
+    private SolidColorBrush? fadeMask;
     private IDisposable? transformLease, opacityLease;
     private MatrixTransform? transform;
     private Control? surface;
-    private double opacity;
     private Matrix originalTransform;
     private bool started, internalChange, restoreDwm, finishing;
 
     internal WindowAnimator(Window window)
     {
         this.window = window;
-        timer.Tick += Tick;
         if (WindowsWindowInterop.Handle(window) != 0)
             Win32Properties.AddWindowStylesCallback(window, WindowsWindowInterop.WithSystemMenu);
     }
@@ -45,6 +42,7 @@ internal sealed class WindowAnimator
         hwnd = WindowsWindowInterop.Handle(window);
         if (hwnd != 0)
         {
+            WindowsWindowInterop.ConfigureChrome(hwnd);
             Win32Properties.AddWndProcHookCallback(window, ObserveNativeInput);
             window.PropertyChanged += OnPropertyChanged;
             window.Screens.Changed += OnScreensChanged;
@@ -85,7 +83,7 @@ internal sealed class WindowAnimator
         delay = window.WindowAnimationDelay;
         duration = window.WindowAnimationDuration;
         clock.Restart();
-        timer.Start();
+        QueueFrame();
         return true;
     }
 
@@ -102,7 +100,23 @@ internal sealed class WindowAnimator
         || BindingOperations.GetBindingExpressionBase(window, Window.WidthProperty) != null
         || BindingOperations.GetBindingExpressionBase(window, Window.HeightProperty) != null;
 
-    private void Tick(object? sender, EventArgs e)
+    private void QueueFrame()
+    {
+        if (framePending)
+            return;
+        framePending = true;
+        window.RequestAnimationFrame(_ =>
+        {
+            framePending = false;
+            if (action == Role.None)
+                return;
+            Tick();
+            if (action != Role.None)
+                QueueFrame();
+        });
+    }
+
+    private void Tick()
     {
         if (!Allowed(action))
         {
@@ -140,47 +154,20 @@ internal sealed class WindowAnimator
             WindowsWindowInterop.Bounds(hwnd) is not { } bounds)
             return false;
 
+        // DWM owns the entire maximize/restore transition, including off-client pixels.
+        if (action == Role.MaximizeButton)
+            return false;
         start = bounds;
+        surface = window.AnimationSurface;
+        if (surface == null || surface.OpacityMask != null ||
+            window.ActualTransparencyLevel != WindowTransparencyLevel.Transparent)
+            return false;
+
         restoreDwm = WindowsWindowInterop.SetTransitions(hwnd, 1);
         if (!restoreDwm)
             return false;
-        if (action == Role.MaximizeButton)
-        {
-            if (initialState == WindowState.Maximized)
-            {
-                // Let Windows resolve the restore placement, including monitor/work-area changes.
-                internalChange = true;
-                try
-                {
-                    window.SetCurrentValue(Window.WindowStateProperty, WindowState.Normal);
-                    if (WindowsWindowInterop.Bounds(hwnd) is not { } restored)
-                        return false;
-                    resetBounds = end = restored;
-                    return WindowsWindowInterop.SetBounds(hwnd, start);
-                }
-                finally { internalChange = false; }
-            }
-
-            var work = screen.WorkingArea;
-            var client = window.PointToScreen(default);
-            var pixels = PixelSize.FromSize(window.ClientSize, window.RenderScaling);
-            int frameWidth = start.Width - pixels.Width, frameHeight = start.Height - pixels.Height;
-            double scale = screen.Scaling;
-            int width = (int)Math.Round(Math.Clamp(work.Width / scale, window.MinWidth, Math.Max(window.MinWidth, window.MaxWidth)) * scale);
-            int height = (int)Math.Round(Math.Clamp(work.Height / scale, window.MinHeight, Math.Max(window.MinHeight, window.MaxHeight)) * scale);
-            end = new PixelRect(work.X - (client.X - start.X), work.Y - (client.Y - start.Y),
-                width + frameWidth, height + frameHeight);
-            if (!WindowsWindowInterop.ReadNormalPlacement(hwnd, out var normal))
-                return false;
-            normalPlacement = normal;
-            resetBounds = start;
-            return true;
-        }
-
-        surface = window.AnimationSurface;
-        if (surface == null || window.ActualTransparencyLevel != WindowTransparencyLevel.Transparent)
-            return false;
-        opacity = surface.Opacity;
+        fadeMask = new SolidColorBrush(Colors.White);
+        opacityLease = surface.SetValue(Visual.OpacityMaskProperty, fadeMask, BindingPriority.Animation);
         originalTransform = surface.RenderTransform?.Value ?? Matrix.Identity;
         transform = new MatrixTransform(originalTransform);
         transformLease = surface.SetValue(Visual.RenderTransformProperty, transform, BindingPriority.Animation);
@@ -188,39 +175,20 @@ internal sealed class WindowAnimator
         PixelPoint target = action == Role.MinimizeButton ? WindowsWindowInterop.TaskbarTarget(screen, center)
             : new PixelPoint(center.X, center.Y - (int)Math.Round(48 * screen.Scaling));
         end = new PixelRect(start.X + target.X - center.X, start.Y + target.Y - center.Y, start.Width, start.Height);
-        if (initialState == WindowState.Normal)
-            resetBounds = start;
         return true;
     }
 
     private bool Draw(double t)
     {
-        if (action == Role.MaximizeButton)
-        {
-            double eased = t < 0.5 ? 4 * t * t * t : 1 - Math.Pow(-2 * t + 2, 3) / 2;
-            return WindowsWindowInterop.SetBounds(hwnd, Interpolate(eased));
-        }
-
         bool closing = action == Role.CloseButton;
         double movement = Math.Pow(closing ? Math.Max(0, (t - 0.3) / 0.7) : t, 3);
         double scale = closing ? 1 - 0.05 * Math.Pow(Math.Min(1, t / 0.3), 3) : 1 - 0.9 * movement;
         var bounds = Interpolate(movement);
         var matrix = Matrix.CreateScale(scale, scale);
-        if (initialState == WindowState.Normal)
-        {
-            if (!WindowsWindowInterop.SetBounds(hwnd, bounds))
-                return false;
-        }
-        else
-        {
-            // Moving a maximized HWND can change its native restore placement.
-            matrix *= Matrix.CreateTranslation((bounds.X - start.X) / window.RenderScaling,
-                (bounds.Y - start.Y) / window.RenderScaling);
-        }
+        matrix *= Matrix.CreateTranslation((bounds.X - start.X) / window.RenderScaling,
+            (bounds.Y - start.Y) / window.RenderScaling);
         transform!.Matrix = originalTransform * matrix;
-        var previous = opacityLease;
-        opacityLease = surface!.SetValue(Visual.OpacityProperty, opacity * (1 - movement), BindingPriority.Animation);
-        previous?.Dispose();
+        fadeMask!.Opacity = 1 - movement;
         return true;
     }
 
@@ -258,28 +226,19 @@ internal sealed class WindowAnimator
             return;
         action = Role.None;
         finishing = true;
-        timer.Stop();
+
         clock.Reset();
         started = false;
         var handle = hwnd;
         try
         {
-            bool apply = commit && Allowed(role);
-            // After maximizing, update only the saved normal placement. Rewinding the
-            // visible HWND before maximizing would produce a full-size jump on the last frame.
-            if ((!apply || normalPlacement == null) && resetBounds is { } bounds && window.WindowState == WindowState.Normal)
-                WindowsWindowInterop.SetBounds(handle, bounds);
-            resetBounds = null;
-            if (apply)
-            {
+            if (commit && Allowed(role))
                 Commit(role);
-                if (normalPlacement is { } normal && hwnd != 0)
-                    WindowsWindowInterop.RestoreNormalPlacement(handle, normal);
-            }
+
         }
         finally
         {
-            normalPlacement = null;
+            fadeMask = null;
             opacityLease?.Dispose();
             transformLease?.Dispose();
             opacityLease = transformLease = null;

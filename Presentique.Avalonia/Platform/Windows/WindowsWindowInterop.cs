@@ -10,6 +10,20 @@ internal static class WindowsWindowInterop
         OperatingSystem.IsWindows() && window.TryGetPlatformHandle() is { HandleDescriptor: "HWND" } handle
             ? handle.Handle : 0;
 
+    internal static void ConfigureChrome(nint hwnd)
+    {
+        // Disable non-client rendering (including the separate HWND shadow), preserving window styles.
+        int disabled = 1;
+        DwmSetWindowAttribute(hwnd, 2, ref disabled, sizeof(int)); // DWMWA_NCRENDERING_POLICY
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        {
+            int noBorder = unchecked((int)0xfffffffe);
+            DwmSetWindowAttribute(hwnd, 34, ref noBorder, sizeof(int)); // DWMWA_BORDER_COLOR
+            int doNotRound = 1;
+            DwmSetWindowAttribute(hwnd, 33, ref doNotRound, sizeof(int));
+        }
+    }
+
     internal static bool MotionAllowed()
     {
         var info = new AnimationInfo { Size = Marshal.SizeOf<AnimationInfo>() };
@@ -26,9 +40,6 @@ internal static class WindowsWindowInterop
     internal static PixelRect? Bounds(nint hwnd) =>
         GetWindowRect(hwnd, out var r) ? new PixelRect(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top) : null;
 
-    internal static bool SetBounds(nint hwnd, PixelRect r) =>
-        SetWindowPos(hwnd, 0, r.X, r.Y, r.Width, r.Height, 0x0014); // NOACTIVATE | NOZORDER
-
     internal static bool ChangingBounds(nint hwnd, nint parameter)
     {
         var proposed = Marshal.PtrToStructure<WindowPosition>(parameter);
@@ -39,24 +50,6 @@ internal static class WindowsWindowInterop
 
         return (proposed.Flags & 1) == 0 && (proposed.Width != current.Width || proposed.Height != current.Height)
             || (proposed.Flags & 2) == 0 && (proposed.X != current.X || proposed.Y != current.Y);
-    }
-
-    internal static bool ReadNormalPlacement(nint hwnd, out NativeRect normal)
-    {
-        var placement = new WindowPlacement { Size = Marshal.SizeOf<WindowPlacement>() };
-        bool success = GetWindowPlacement(hwnd, ref placement);
-        normal = placement.Normal;
-        return success;
-    }
-
-    internal static void RestoreNormalPlacement(nint hwnd, NativeRect normal)
-    {
-        var placement = new WindowPlacement { Size = Marshal.SizeOf<WindowPlacement>() };
-        if (GetWindowPlacement(hwnd, ref placement) && placement.Show == 3) // SW_SHOWMAXIMIZED
-        {
-            placement.Normal = normal;
-            SetWindowPlacement(hwnd, ref placement);
-        }
     }
 
     internal static PixelPoint TaskbarTarget(Screen screen, PixelPoint center)
@@ -105,14 +98,6 @@ internal static class WindowsWindowInterop
     internal struct NativeRect { public int Left, Top, Right, Bottom; }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct WindowPlacement
-    {
-        public int Size, Flags, Show;
-        public int MinX, MinY, MaxX, MaxY;
-        public NativeRect Normal;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
     private struct WindowPosition
     {
         public nint Window, After;
@@ -137,11 +122,8 @@ internal static class WindowsWindowInterop
     [DllImport("shell32.dll")]
     private static extern nuint SHAppBarMessage(uint message, ref AppBarData data);
 
-    [DllImport("user32.dll")]
-    private static extern bool GetWindowPlacement(nint hwnd, ref WindowPlacement placement);
 
-    [DllImport("user32.dll")]
-    private static extern bool SetWindowPlacement(nint hwnd, ref WindowPlacement placement);
+
 
     [DllImport("user32.dll")]
     private static extern bool IsWindowArranged(nint hwnd);
@@ -149,8 +131,6 @@ internal static class WindowsWindowInterop
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(nint hwnd, out NativeRect rect);
 
-    [DllImport("user32.dll")]
-    private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int width, int height, uint flags);
 
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
     private static extern bool SystemParametersInfo(uint action, int param, out int value, uint flags);
