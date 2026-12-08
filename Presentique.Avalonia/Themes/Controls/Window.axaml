@@ -235,6 +235,10 @@
             Value="True"/>
 
         <Setter
+            Property="Title"
+            Value="Presentique Window"/>
+
+        <Setter
             Property="Depth"
             Value="-3"/>
 
@@ -275,9 +279,12 @@
                             Margin="5">
                             
                             <Grid
-                                ColumnDefinitions="auto, *, auto">
+                                ColumnDefinitions="auto, *, auto"
+                                Background="Transparent"
+                                WindowDecorationProperties.ElementRole="TitleBar">
                                 
                                 <StackPanel
+                                    IsHitTestVisible="False"
                                     Orientation="Horizontal"
                                     Spacing="5">
                                     
@@ -294,11 +301,21 @@
                                     Orientation="Horizontal"
                                     Spacing="5">
                                     
-                                    <controls:Button/>
+                                    <controls:Button
+                                        Content="−"
+                                        AutomationProperties.Name="Minimize"
+                                        IsEnabled="{TemplateBinding CanMinimize}"
+                                        WindowDecorationProperties.ElementRole="MinimizeButton"/>
 
-                                    <controls:Button/>
+                                    <controls:Button
+                                        x:Name="PART_MaximizeButton"
+                                        IsEnabled="{TemplateBinding CanMaximize}"
+                                        WindowDecorationProperties.ElementRole="MaximizeButton"/>
 
-                                    <controls:Button/>
+                                    <controls:Button
+                                        Content="×"
+                                        AutomationProperties.Name="Close"
+                                        WindowDecorationProperties.ElementRole="CloseButton"/>
 
                                 </StackPanel>
 
@@ -353,6 +370,16 @@
             </ControlTemplate>
 
         </Setter>
+
+        <Style Selector="^ /template/ controls|Button#PART_MaximizeButton">
+            <Setter Property="Content" Value="□"/>
+            <Setter Property="AutomationProperties.Name" Value="Maximize"/>
+        </Style>
+
+        <Style Selector="^[WindowState=Maximized] /template/ controls|Button#PART_MaximizeButton">
+            <Setter Property="Content" Value="❐"/>
+            <Setter Property="AutomationProperties.Name" Value="Restore"/>
+        </Style>
 
     </ControlTheme>
 
