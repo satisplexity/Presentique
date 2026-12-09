@@ -278,7 +278,8 @@
                             <Grid
                                 ColumnDefinitions="auto, *, auto"
                                 Background="Transparent"
-                                WindowDecorationProperties.ElementRole="TitleBar">
+                                WindowDecorationProperties.ElementRole="TitleBar"
+                                Margin="8">
                                 
                                 <StackPanel
                                     IsHitTestVisible="False"
@@ -299,6 +300,7 @@
                                     Spacing="5">
                                     
                                     <controls:Button
+                                        Content="Minimize"
                                         Icon="M2,7 H14 V9 H2 Z"
                                         AutomationProperties.Name="Minimize"
                                         IsEnabled="{TemplateBinding CanMinimize}"

@@ -8,6 +8,14 @@
         TargetType="controls:Button">
 
         <Setter
+            Property="HorizontalContentAlignment"
+            Value="Center"/>
+
+        <Setter
+            Property="VerticalContentAlignment"
+            Value="Center"/>
+
+        <Setter
             Property="RenderTransform"
             Value="translateY(0px) scaleY(1)"/>
 
@@ -91,8 +99,12 @@
                             IsHitTestVisible="False">
                             <PathIcon x:Name="PART_Icon"
                                       Data="{TemplateBinding Icon}"
-                                      Foreground="{TemplateBinding Foreground}"/>
+                                      Foreground="{TemplateBinding Foreground}"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Center"/>
                             <ContentPresenter x:Name="PART_ContentPresenter"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Center"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"/>
                         </DockPanel>
