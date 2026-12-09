@@ -28,6 +28,9 @@ public class HorizontalRoller : RangeBase
     public bool IsInertiaEnabled { get => GetValue(IsInertiaEnabledProperty); set => SetValue(IsInertiaEnabledProperty, value); }
 
     private Grid? wheel;
+    private readonly BlurEffect rotationBlur = new();
+    private bool dragBlurFramePending;
+    private long lastDragMotion;
     private TextBlock? label;
     private IPointer? pointer;
     private double phase, velocity, lastX, origin, target;
@@ -156,9 +159,40 @@ public class HorizontalRoller : RangeBase
     {
         generation++;
         motion = next;
+        if (next is Motion.Idle or Motion.Dragging)
+            UpdateBlur(0);
         PseudoClasses.Set(":dragging", next == Motion.Dragging);
         PseudoClasses.Set(":inertia", next == Motion.Inertia);
         PseudoClasses.Set(":snapping", next == Motion.Snapping);
+    }
+
+    private void UpdateBlur(double stepsPerSecond)
+    {
+        if (wheel == null || wheel.Children.Count < 2) return;
+        // Project angular speed at the center of the cylinder into DIPs per second.
+        double speed = Math.Abs(stepsPerSecond) * Math.PI / (wheel.Children.Count - 1) * (wheel.Bounds.Width / 2);
+        double radius = Math.Min(6, speed * 0.004);
+        if (radius < 0.1)
+        {
+            if (wheel.Effect == rotationBlur) wheel.Effect = null;
+            return;
+        }
+        rotationBlur.Radius = radius;
+        if (wheel.Effect != rotationBlur) wheel.Effect = rotationBlur;
+    }
+
+    private void QueueDragBlurFrame()
+    {
+        if (dragBlurFramePending || TopLevel.GetTopLevel(this) is not { } top) return;
+        dragBlurFramePending = true;
+        top.RequestAnimationFrame(_ =>
+        {
+            dragBlurFramePending = false;
+            if (motion != Motion.Dragging || wheel?.Effect != rotationBlur) return;
+            double elapsed = Stopwatch.GetElapsedTime(lastDragMotion).TotalSeconds;
+            UpdateBlur(velocity * Math.Exp(-elapsed * 32));
+            if (wheel.Effect == rotationBlur) QueueDragBlurFrame();
+        });
     }
 
     private void Stop()
@@ -193,7 +227,11 @@ public class HorizontalRoller : RangeBase
         double delta = (x - lastX) * Sensitivity * 2 / (Math.PI * Math.Max(1, wheel.Bounds.Width));
         double dt = Math.Max(0.001, (e.Timestamp - lastTime) / 1000d);
         velocity += (Math.Clamp(delta / dt, -40, 40) - velocity) * (1 - Math.Exp(-dt * 32));
+        double previous = phase;
         if (delta != 0) { moved = true; Rotate(phase + delta); }
+        lastDragMotion = Stopwatch.GetTimestamp();
+        UpdateBlur(phase == previous ? 0 : velocity);
+        if (wheel.Effect == rotationBlur) QueueDragBlurFrame();
         lastX = x;
         lastTime = e.Timestamp;
         e.Handled = true;
@@ -246,6 +284,7 @@ public class HorizontalRoller : RangeBase
             if (motion == Motion.Inertia)
             {
                 double decay = Math.Exp(-5 * t);
+                UpdateBlur(velocity * decay);
                 Rotate(origin + velocity * (1 - decay) / 5);
                 if (phase == 0 || phase == Last || t >= 1.2 || Math.Abs(velocity * decay) < 0.6)
                 {
@@ -256,6 +295,7 @@ public class HorizontalRoller : RangeBase
             else
             {
                 double remaining = Math.Max(0, 1 - t / 0.18);
+                UpdateBlur((target - origin) * 3 / 0.18 * remaining * remaining);
                 double next = target + (origin - target) * remaining * remaining * remaining;
                 if (visualOnly) { phase = next; Project(); }
                 else Rotate(next);
