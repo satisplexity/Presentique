@@ -1,9 +1,10 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Presentique.Avalonia.Animations;
+using Presentique.Avalonia.Platform.Windows;
 using AvaloniaControls = Avalonia.Controls;
 
 namespace Presentique.Avalonia.Controls;
@@ -11,6 +12,7 @@ namespace Presentique.Avalonia.Controls;
 public class Window : AvaloniaControls.Window
 {
     private readonly WindowAnimator animator;
+    private WindowsWindowChrome? chrome;
 
     static Window()
     {
@@ -71,6 +73,8 @@ public class Window : AvaloniaControls.Window
 
     protected override void OnOpened(EventArgs e)
     {
+        if (chrome == null && WindowsWindowInterop.Handle(this) is var handle && handle != 0)
+            chrome = new WindowsWindowChrome(this, handle);
         animator.Attach();
         base.OnOpened(e);
     }
@@ -83,6 +87,8 @@ public class Window : AvaloniaControls.Window
 
     protected override void OnClosed(EventArgs e)
     {
+        chrome?.Dispose();
+        chrome = null;
         animator.Detach();
         base.OnClosed(e);
     }

@@ -42,7 +42,6 @@ internal sealed class WindowAnimator
         hwnd = WindowsWindowInterop.Handle(window);
         if (hwnd != 0)
         {
-            WindowsWindowInterop.ConfigureChrome(hwnd);
             Win32Properties.AddWndProcHookCallback(window, ObserveNativeInput);
             window.PropertyChanged += OnPropertyChanged;
             window.Screens.Changed += OnScreensChanged;

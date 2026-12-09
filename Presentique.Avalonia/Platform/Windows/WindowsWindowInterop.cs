@@ -14,14 +14,21 @@ internal static class WindowsWindowInterop
     {
         // Disable non-client rendering (including the separate HWND shadow), preserving window styles.
         int disabled = 1;
-        DwmSetWindowAttribute(hwnd, 2, ref disabled, sizeof(int)); // DWMWA_NCRENDERING_POLICY
+        SetChromeAttribute(hwnd, 2, disabled); // DWMWA_NCRENDERING_POLICY
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
         {
             int noBorder = unchecked((int)0xfffffffe);
-            DwmSetWindowAttribute(hwnd, 34, ref noBorder, sizeof(int)); // DWMWA_BORDER_COLOR
+            SetChromeAttribute(hwnd, 34, noBorder); // DWMWA_BORDER_COLOR
             int doNotRound = 1;
-            DwmSetWindowAttribute(hwnd, 33, ref doNotRound, sizeof(int));
+            SetChromeAttribute(hwnd, 33, doNotRound);
         }
+    }
+
+    private static void SetChromeAttribute(nint hwnd, uint attribute, int value)
+    {
+        int result = DwmSetWindowAttribute(hwnd, attribute, ref value, sizeof(int));
+        if (result < 0)
+            System.Diagnostics.Trace.TraceWarning($"DWM attribute {attribute} failed: 0x{result:X8}");
     }
 
     internal static bool MotionAllowed()
