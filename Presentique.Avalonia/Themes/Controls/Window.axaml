@@ -299,7 +299,7 @@
                                     Spacing="5">
                                     
                                     <controls:Button
-                                        Content="−"
+                                        Icon="M2,7 H14 V9 H2 Z"
                                         AutomationProperties.Name="Minimize"
                                         IsEnabled="{TemplateBinding CanMinimize}"
                                         WindowDecorationProperties.ElementRole="MinimizeButton"/>
@@ -310,7 +310,7 @@
                                         WindowDecorationProperties.ElementRole="MaximizeButton"/>
 
                                     <controls:Button
-                                        Content="×"
+                                        Icon="M2,3.4 L3.4,2 8,6.6 12.6,2 14,3.4 9.4,8 14,12.6 12.6,14 8,9.4 3.4,14 2,12.6 6.6,8 Z"
                                         AutomationProperties.Name="Close"
                                         WindowDecorationProperties.ElementRole="CloseButton"/>
 
@@ -369,12 +369,12 @@
         </Setter>
 
         <Style Selector="^ /template/ controls|Button#PART_MaximizeButton">
-            <Setter Property="Content" Value="□"/>
+            <Setter Property="Icon" Value="F0 M2,2 H14 V14 H2 Z M3.5,3.5 V12.5 H12.5 V3.5 Z"/>
             <Setter Property="AutomationProperties.Name" Value="Maximize"/>
         </Style>
 
         <Style Selector="^[WindowState=Maximized] /template/ controls|Button#PART_MaximizeButton">
-            <Setter Property="Content" Value="❐"/>
+            <Setter Property="Icon" Value="F0 M2,5 H11 V14 H2 Z M3.5,6.5 V12.5 H9.5 V6.5 Z M5,2 H14 V11 H12.5 V3.5 H5 Z"/>
             <Setter Property="AutomationProperties.Name" Value="Restore"/>
         </Style>
 

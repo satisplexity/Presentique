@@ -6,14 +6,6 @@
     <ControlTheme
         x:Key="{x:Type controls:Button}"
         TargetType="controls:Button">
-        
-        <Setter
-            Property="Width"
-            Value="300"/>
-
-        <Setter
-            Property="Height"
-            Value="50"/>
 
         <Setter
             Property="RenderTransform"
@@ -73,6 +65,10 @@
             Value="20"/>
 
         <Setter
+            Property="Padding"
+            Value="15"/>
+
+        <Setter
             Property="Template">
 
             <ControlTemplate>
@@ -87,13 +83,19 @@
                         CornerSmoothing="{TemplateBinding CornerSmoothing}"
                         LightStrength="{TemplateBinding LightStrength}"
                         LightAngle="0"
-                        Padding="20">
+                        Padding="{TemplateBinding Padding}">
 
-                        <ContentPresenter
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            IsHitTestVisible="False"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        <DockPanel
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            IsHitTestVisible="False">
+                            <PathIcon x:Name="PART_Icon"
+                                      Data="{TemplateBinding Icon}"
+                                      Foreground="{TemplateBinding Foreground}"/>
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                        </DockPanel>
 
                     </controls:ReliefSurface>
 
@@ -102,6 +104,30 @@
             </ControlTemplate>
 
         </Setter>
+
+        <Style Selector="^:square">
+            <Setter Property="Padding" Value="2"/>
+        </Style>
+
+        <Style Selector="^:not(:has-icon) /template/ PathIcon#PART_Icon">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="^:not(:has-content) /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="^:has-icon:has-content /template/ DockPanel">
+            <Setter Property="HorizontalSpacing" Value="{Binding ContentSpacing, RelativeSource={RelativeSource TemplatedParent}, x:DataType=controls:Button}"/>
+            <Setter Property="VerticalSpacing" Value="{Binding ContentSpacing, RelativeSource={RelativeSource TemplatedParent}, x:DataType=controls:Button}"/>
+        </Style>
+        <Style Selector="^[IconPosition=Right] /template/ PathIcon#PART_Icon">
+            <Setter Property="DockPanel.Dock" Value="Right"/>
+        </Style>
+        <Style Selector="^[IconPosition=Top] /template/ PathIcon#PART_Icon">
+            <Setter Property="DockPanel.Dock" Value="Top"/>
+        </Style>
+        <Style Selector="^[IconPosition=Bottom] /template/ PathIcon#PART_Icon">
+            <Setter Property="DockPanel.Dock" Value="Bottom"/>
+        </Style>
 
         <Style
             Selector="^:pointerover">

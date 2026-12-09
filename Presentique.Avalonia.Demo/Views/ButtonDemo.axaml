@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Presentique.Avalonia.Controls"
+             x:Class="Presentique.Avalonia.Demo.Views.ButtonDemo">
+    <UserControl.Resources>
+        <StreamGeometry x:Key="Diamond">M 8,0 L 16,8 8,16 0,8 Z</StreamGeometry>
+    </UserControl.Resources>
+    <StackPanel Spacing="8">
+        <TextBlock Text="Button" FontSize="20"/>
+        <WrapPanel>
+            <StackPanel><TextBlock Text="Empty"/><c:Button Width="80"/></StackPanel>
+            <c:Button Width="140" Content="Content only"/>
+            <c:Button Height="30" Icon="{StaticResource Diamond}"/>
+            <c:Button Height="80" FontSize="32" Icon="{StaticResource Diamond}"/>
+            <c:Button Width="120" UseSquareShape="False" Icon="{StaticResource Diamond}"/>
+        </WrapPanel>
+        <WrapPanel>
+            <c:Button Width="100" Content="Left" Icon="{StaticResource Diamond}"/>
+            <c:Button Width="120" Content="Right" IconPosition="Right" ContentSpacing="12" Icon="{StaticResource Diamond}"/>
+            <c:Button Width="100" Height="70" Content="Top" IconPosition="Top" Icon="{StaticResource Diamond}"/>
+            <c:Button Width="100" Height="80" Content="Bottom" IconPosition="Bottom" ContentSpacing="8" Icon="{StaticResource Diamond}"/>
+        </WrapPanel>
+        <TextBox x:Name="Editor" Text="Preview" PlaceholderText="Button content"/>
+        <WrapPanel>
+            <CheckBox x:Name="IconToggle" Content="Icon" IsChecked="True"/>
+            <CheckBox x:Name="SquareToggle" Content="Square" IsChecked="True"/>
+            <ComboBox x:Name="PositionPicker"/>
+        </WrapPanel>
+        <c:Button x:Name="Preview" Content="{Binding #Editor.Text}"
+                  UseSquareShape="{Binding #SquareToggle.IsChecked, TargetNullValue=False}"/>
+    </StackPanel>
+</UserControl>

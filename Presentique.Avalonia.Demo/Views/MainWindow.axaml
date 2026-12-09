@@ -9,6 +9,7 @@
     <Design.DataContext><vm:MainViewModel /></Design.DataContext>
     <ScrollViewer>
         <StackPanel Margin="24" Spacing="16">
+            <views:ButtonDemo/>
             <views:PlacementDemo/>
             <StackPanel Width="500" Spacing="8">
                 <StackPanel.Styles>
