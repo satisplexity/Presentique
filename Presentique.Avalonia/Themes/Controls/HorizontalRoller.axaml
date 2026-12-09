@@ -1,0 +1,164 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Presentique.Avalonia.Controls">
+    
+    <ControlTheme
+        x:Key="HorizontalRoller.Groove"
+        TargetType="controls:ReliefSurface">
+        
+        <Setter
+                Property="Width"
+                Value="4"/>
+
+            <Setter
+                Property="HorizontalAlignment"
+                Value="Center"/>
+
+            <Setter
+                Property="Margin"
+                Value="0,5"/>
+
+            <Setter
+                Property="CornerRadius"
+                Value="2"/>
+
+            <Setter
+                Property="Depth"
+                Value="-2"/>
+
+            <Setter
+                Property="Background"
+                Value="#2B2B2B"/>
+    
+    </ControlTheme>
+
+    <ControlTheme
+        x:Key="{x:Type controls:HorizontalRoller}"
+        TargetType="controls:HorizontalRoller">
+        
+        <Setter
+            Property="Focusable"
+            Value="True"/>
+        
+        <Setter
+            Property="Background"
+            Value="#292929"/>
+
+        <Setter
+            Property="Foreground"
+            Value="White"/>
+
+        <Setter
+            Property="Padding"
+            Value="16"/>
+
+        <Setter
+            Property="Template">
+
+            <ControlTemplate>
+
+                <controls:ReliefSurface
+                    CornerRadius="16"
+                    CornerSmoothing="2"
+                    Depth="3"
+                    Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}"
+                    LightAngle="0">
+
+                    <StackPanel>
+
+                        <TextBlock
+                            Name="PART_Title"
+                            Text="{TemplateBinding Title}"
+                            Margin="0,0,0,8"/>
+
+                        <controls:ReliefSurface
+                            Background="#212121"
+                            Depth="-4"
+                            CornerRadius="12"
+                            LightAngle="0"
+                            Padding="5">
+
+                            <controls:ReliefSurface
+                                Name="PART_Rim"
+                                Background="#3A3A3A"
+                                CornerRadius="8"
+                                LightAngle="0"
+                                ClipContent="True"
+                                RenderTransformOrigin="50%, 50%">
+                                <controls:ReliefSurface.Transitions>
+                                    <Transitions>
+                                        <DoubleTransition
+                                            Property="Depth"
+                                            Duration="0:0:0.2"
+                                            Easing="BackEaseOut"/>
+                                        <TransformOperationsTransition
+                                            Property="RenderTransform"
+                                            Duration="0:0:0.15"
+                                            Easing="CubicEaseOut"/>
+                                        <DoubleTransition
+                                            Property="Opacity"
+                                            Duration="0:0:0.15"
+                                            Easing="CubicEaseOut"/>
+                                    </Transitions>
+                                </controls:ReliefSurface.Transitions>   
+
+                                <Grid
+                                    Name="PART_Wheel"
+                                    Background="Transparent"
+                                    Height="44"/>
+
+                            </controls:ReliefSurface>
+
+                        </controls:ReliefSurface>
+
+                        <TextBlock
+                            Name="PART_Value"
+                            HorizontalAlignment="Center"
+                            Margin="0,8,0,0"/>
+
+                    </StackPanel>
+
+                </controls:ReliefSurface>
+
+            </ControlTemplate>
+
+        </Setter>
+
+        <Style
+            Selector="^:not(:has-title) /template/ TextBlock#PART_Title">
+
+            <Setter
+                Property="IsVisible"
+                Value="False"/>
+
+        </Style>
+
+        <Style
+            Selector="^:disabled">
+
+            <Setter
+                Property="Opacity"
+                Value="0.55"/>
+
+        </Style>
+
+         <Style Selector="^ /template/ controls|ReliefSurface#PART_Rim">
+            <Setter Property="Depth" Value="3"/>
+            <Setter Property="RenderTransform" Value="translateY(0px) scale(1, 1)"/>
+        </Style>
+
+        <Style Selector="^:not(:dragging) /template/ controls|ReliefSurface#PART_Rim:pointerover">
+            <Setter Property="Depth" Value="4"/>
+            <Setter Property="RenderTransform" Value="translateY(-1px) scale(1, 1.05)"/>
+        </Style>
+
+        <Style Selector="^:dragging /template/ controls|ReliefSurface#PART_Rim">
+            <Setter Property="Opacity" Value="0.88"/>
+            <Setter Property="RenderTransform" Value="translateY(1px) scale(0.95, 0.95)"/>
+        </Style>
+
+    </ControlTheme>
+
+</ResourceDictionary>

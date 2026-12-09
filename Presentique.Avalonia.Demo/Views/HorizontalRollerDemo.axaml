@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Presentique.Avalonia.Controls"
+             x:Class="Presentique.Avalonia.Demo.Views.HorizontalRollerDemo">
+    <StackPanel Width="420" Spacing="8">
+        <c:HorizontalRoller x:Name="Count" Title="Quantity" Maximum="1000" Value="635"
+                            ValueStringFormat="{}{0:0} pc"/>
+        <TextBlock Foreground="#EEEEF4" Text="Quantity (two-way binding)"/>
+        <Slider Maximum="1000" Value="{Binding #Count.Value, Mode=TwoWay}"/>
+        <TextBlock Foreground="#EEEEF4" Text="Step"/>
+        <Slider Minimum="1" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
+                Value="{Binding #Count.Step, Mode=TwoWay}"/>
+        <TextBlock Foreground="#EEEEF4" Text="Sensitivity"/>
+        <Slider Minimum="3" Maximum="35" TickFrequency="1" IsSnapToTickEnabled="True"
+                Value="{Binding #Count.Sensitivity, Mode=TwoWay}"/>
+        <c:HorizontalRoller Width="260" Minimum="-20" Maximum="20" Value="-1.5" Step="0.1"
+                            Sensitivity="16" IsInertiaEnabled="False" ValueStringFormat="{}{0:0.0} °C"/>
+    </StackPanel>
+</UserControl>
