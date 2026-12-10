@@ -37,6 +37,14 @@
                                         <DockPanel>
                                             <ContentPresenter DockPanel.Dock="Left" Content="{TemplateBinding InnerLeftContent}"
                                                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                            <Panel Name="ClearSlot" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                                   Height="{TemplateBinding FontSize}" Width="{TemplateBinding FontSize}"
+                                                   Margin="4,0,0,0">
+                                                <controls:Button Height="{TemplateBinding FontSize}" VerticalAlignment="Center" Name="PART_ClearButton" Focusable="False" IsTabStop="False"
+                                                                 UseSquareShape="True" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                                                 AutomationProperties.Name="Clear text"
+                                                                 Icon="{DynamicResource TextBoxClearButtonData}"/>
+                                            </Panel>
                                             <ContentPresenter DockPanel.Dock="Right" Content="{TemplateBinding InnerRightContent}"
                                                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
                                             <TextBlock DockPanel.Dock="Top" Name="PART_FloatingPlaceholder" IsVisible="False"
@@ -48,19 +56,19 @@
                                                           IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
                                                           BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
                                                 <Panel>
-                                                    <TextBlock Name="Placeholder" IsHitTestVisible="False"
-                                                               Text="{TemplateBinding PlaceholderText}" Foreground="{TemplateBinding PlaceholderForeground}"
-                                                               TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}"
-                                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                                        <TextBlock.IsVisible>
-                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                                <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="{x:Static StringConverters.IsNullOrEmpty}"/>
-                                                                <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNullOrEmpty}"/>
-                                                            </MultiBinding>
-                                                        </TextBlock.IsVisible>
-                                                    </TextBlock>
-                                                    <TextPresenter Name="PART_TextPresenter" Text="{TemplateBinding Text, Mode=TwoWay}"
+                                                    <Canvas Name="WatermarkLayer" IsHitTestVisible="False" ClipToBounds="True">
+                                                        <Grid Width="{Binding $parent[Canvas].Bounds.Width}"
+                                                              Height="{Binding $parent[Canvas].Bounds.Height}">
+                                                            <TextBlock Name="Placeholder" Text="{TemplateBinding PlaceholderText}"
+                                                                       Foreground="{TemplateBinding PlaceholderForeground}"
+                                                                       IsVisible="{Binding #PART_TextPresenter.PreeditText, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                                                       TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}"
+                                                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                        </Grid>
+                                                    </Canvas>
+                                                    <controls:AnimatedTextPresenter Name="PART_TextPresenter" Ink="{TemplateBinding Foreground}"
+                                                                                   Text="{TemplateBinding Text, Mode=TwoWay}"
                                                                    CaretIndex="{TemplateBinding CaretIndex}"
                                                                    CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
                                                                    SelectionStart="{TemplateBinding SelectionStart}"
@@ -87,6 +95,38 @@
                 </DataValidationErrors>
             </ControlTemplate>
         </Setter>
+        <!-- Replace the Fluent clearButton content while retaining the caller's local right content. -->
+        <Style Selector="^.clearButton">
+            <Setter Property="InnerRightContent" Value="{x:Null}"/>
+        </Style>
+        <Style Selector="^.clearButton[AcceptsReturn=False] /template/ Panel#ClearSlot">
+            <Setter Property="IsVisible" Value="{Binding InnerRightContent, RelativeSource={RelativeSource TemplatedParent}, x:DataType=controls:TextBox, Converter={x:Static ObjectConverters.IsNull}}"/>
+        </Style>
+        <Style Selector="^:not(.clearButton) /template/ Panel#ClearSlot, ^[AcceptsReturn=True] /template/ Panel#ClearSlot">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="^ /template/ Panel#ClearSlot">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="RenderTransform" Value="scale(0.9)"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^.clearButton[AcceptsReturn=False][IsReadOnly=False]:focus:not(:empty):not(:disabled) /template/ Panel#ClearSlot">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+            <Setter Property="IsHitTestVisible" Value="True"/>
+        </Style>
+        <Style Selector="^ /template/ TextBlock#Placeholder">
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+        <Style Selector="^:empty /template/ TextBlock#Placeholder">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
         <Style Selector="^:not(:has-title) /template/ TextBlock#TitleLabel">
             <Setter Property="IsVisible" Value="False"/>
         </Style>

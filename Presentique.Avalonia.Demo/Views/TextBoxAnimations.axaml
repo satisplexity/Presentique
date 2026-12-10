@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Presentique.Avalonia.Controls"
+             x:Class="Presentique.Avalonia.Demo.Views.TextBoxAnimations">
+    <StackPanel Spacing="8">
+        <TextBlock Text="TextBox Animations" FontWeight="SemiBold" FontSize="20"/>
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+            <Label Content="Text animation" Target="{Binding #Mode}"/>
+            <ComboBox Grid.Column="1" Name="Mode"/>
+            <Label Grid.Row="1" Content="Easing" Target="{Binding #EasingChoice}"/>
+            <ComboBox Grid.Row="1" Grid.Column="1" Name="EasingChoice"/>
+            <Label Grid.Row="2" Content="Text duration (ms)" Target="{Binding #TextTime}"/>
+            <NumericUpDown Grid.Row="2" Grid.Column="1" Name="TextTime" Value="120" Minimum="0" Maximum="3000" Increment="10"/>
+            <CheckBox Grid.Row="3" Name="CaretEnabled" Content="Animate caret (ms)" IsChecked="True"/>
+            <NumericUpDown Grid.Row="3" Grid.Column="1" Name="CaretTime" Value="80" Minimum="0" Maximum="3000" Increment="10"/>
+            <CheckBox Grid.Row="4" Name="HintEnabled" Content="Animate watermark (ms)" IsChecked="True"/>
+            <NumericUpDown Grid.Row="4" Grid.Column="1" Name="HintTime" Value="150" Minimum="0" Maximum="3000" Increment="10"/>
+        </Grid>
+        <p:TextBox Name="SingleLine" Title="Single line" PlaceholderText="Type or paste text"/>
+        <p:TextBox Name="MultipleLines" Title="Multiple lines" AcceptsReturn="True" TextWrapping="Wrap"
+                   Height="130" VerticalContentAlignment="Top" PlaceholderText="Try editing in the middle of a line"/>
+    </StackPanel>
+</UserControl>

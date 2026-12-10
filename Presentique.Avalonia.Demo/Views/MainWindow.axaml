@@ -40,6 +40,7 @@
                <controls:TextBox Title="Notes" Height="140" AcceptsReturn="True" AcceptsTab="True"
                                  TextWrapping="Wrap" VerticalContentAlignment="Top"
                                  PlaceholderText="Write a few lines"/>
+               <views:TextBoxAnimations/>
            </StackPanel>
        </ScrollViewer>
    </Grid>

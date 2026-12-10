@@ -1,0 +1,80 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
+
+namespace Presentique.Avalonia.Animations;
+
+// Copy glyph data because the presenter's shaping cache can release its buffers on the next edit.
+internal sealed class GlyphScene
+{
+    internal const int MaxTextLength = 512;
+    internal const int MaxClusters = 192;
+
+    internal sealed record Run(GlyphTypeface Face, double Size, GlyphInfo[] Glyphs);
+    internal readonly record struct Cluster(int Start, int End, Run Run, int First, int Count,
+        Point Baseline, Rect Cell);
+
+    internal List<Cluster> Clusters { get; } = new();
+    internal Dictionary<int, Cluster> ByStart { get; } = new();
+    internal string Text { get; }
+    private GlyphScene(string text) => Text = text;
+
+    internal static GlyphScene? Capture(TextLayout layout, string text)
+    {
+        if (text.Length > MaxTextLength || layout.TextLines.Count > 24) return null;
+        var scene = new GlyphScene(text);
+        if (text.Length == 0) return scene;
+        var graphemes = StringInfo.ParseCombiningCharacters(text);
+        if (graphemes.Length > MaxClusters) return null;
+        double top = 0;
+        foreach (var line in layout.TextLines)
+        {
+            double x = line.Start;
+            int index = line.FirstTextSourceIndex;
+            foreach (var item in line.TextRuns)
+            {
+                if (item is ShapedTextRun shaped)
+                {
+                    var glyphs = shaped.GlyphRun;
+                    if (!glyphs.IsLeftToRight || glyphs.BiDiLevel != 0) return null;
+                    var info = glyphs.GlyphInfos.ToArray();
+                    var run = new Run(glyphs.GlyphTypeface, glyphs.FontRenderingEmSize, info);
+                    for (int first = 0; first < info.Length;)
+                    {
+                        int start = index + info[first].GlyphCluster - info[0].GlyphCluster;
+                        int next = first;
+                        double advance = 0;
+                        do { advance += info[next++].GlyphAdvance; }
+                        while (next < info.Length && info[next].GlyphCluster == info[first].GlyphCluster);
+                        int end = next == info.Length ? index + shaped.Length :
+                            index + info[next].GlyphCluster - info[0].GlyphCluster;
+                        // Reject a split grapheme, synthetic end-of-line or non-monotone run.
+                        if (end > text.Length || end <= start || Array.BinarySearch(graphemes, start) < 0 ||
+                            (end < text.Length && Array.BinarySearch(graphemes, end) < 0))
+                            return null;
+                        var cluster = new Cluster(start, end, run, first, next - first,
+                            glyphs.BaselineOrigin + new Point(x, top + line.Baseline - shaped.Baseline),
+                            new Rect(x, top, advance, line.Height));
+                        scene.Clusters.Add(cluster);
+                        scene.ByStart.Add(start, cluster);
+                        x += advance;
+                        first = next;
+                    }
+                }
+                else if (item is not TextEndOfLine) return null;
+                index += item.Length;
+            }
+            top += line.Height;
+        }
+        return scene;
+    }
+
+    internal static GlyphRun Slice(Cluster first, Cluster last, string text)
+    {
+        var run = first.Run;
+        var count = last.First + last.Count - first.First;
+        return new GlyphRun(run.Face, run.Size, text.AsMemory(first.Start, last.End - first.Start),
+            new ArraySegment<GlyphInfo>(run.Glyphs, first.First, count), first.Baseline);
+    }
+}
