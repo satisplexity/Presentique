@@ -28,6 +28,28 @@ Check(raised.GetPixel(0, 0).Alpha == 0, "Corners must be transparent.");
 Check(raised.GetPixel(100, 60) == new SKColor(128, 128, 128), "Flat face must preserve background.");
 Check(Brightness(raised.GetPixel(100, 1)) > Brightness(raised.GetPixel(100, 118)), "Top light must illuminate top bevel.");
 Check(Brightness(inset.GetPixel(100, 1)) < Brightness(inset.GetPixel(100, 118)), "Negative depth must reverse normals.");
+foreach (var (position, x, y) in new[]
+{
+    (SelectionGlowPosition.Left, 5, 60),
+    (SelectionGlowPosition.Top, 100, 5),
+    (SelectionGlowPosition.Right, 194, 60),
+    (SelectionGlowPosition.Bottom, 100, 114)
+})
+{
+    using var bitmap = new SKBitmap(200, 120);
+    using var canvas = new SKCanvas(bitmap);
+    canvas.Clear(SKColors.Transparent);
+    using var operation = new ReliefDrawOperation(new Rect(0, 0, 200, 120), solid, new CornerRadius(24),
+        2, -3, 1, 0, Colors.Red, 0.62, position);
+    operation.Draw(canvas);
+    var peak = bitmap.GetPixel(x, y);
+    var faceCenter = bitmap.GetPixel(100, 60);
+    var opposite = bitmap.GetPixel(199 - x, 119 - y);
+    var end = bitmap.GetPixel(x == 100 ? 30 : x, y == 60 ? 26 : y);
+    Check(peak.Red > faceCenter.Red && faceCenter.Red >= opposite.Red && peak.Red > end.Red,
+        $"{position} glow must fade inward and along the selected side.");
+    Check(bitmap.GetPixel(0, 0).Alpha == 0, $"{position} glow must respect the corner geometry.");
+}
 using var flat = Render(solid, 0);
 using var unlit = Render(solid, 4, 0);
 Check(flat.GetPixel(100, 1) == unlit.GetPixel(100, 1), "Zero light and zero depth must leave the background unchanged.");
@@ -103,6 +125,33 @@ AppBuilder.Configure<Application>()
     .UseTextShapingSubsystem(() => { }, "Smoke")
     .UseSkia()
     .SetupWithoutStarting();
+
+foreach (Panel group in new Panel[] { new Grid(), new StackPanel() })
+{
+    var source = new NavigationButton { IsChecked = true };
+    var first = new NavigationButton();
+    first.Bind(NavigationButton.IsCheckedProperty,
+        new Avalonia.Data.Binding(nameof(source.IsChecked)) { Source = source });
+    group.Children.Add(first);
+    var second = new NavigationButton { IsChecked = true };
+    group.Children.Add(second);
+    Check(second.IsChecked && !first.IsChecked && !source.IsChecked,
+        "Adding a checked sibling must clear the previous selection and update its binding.");
+
+    var nested = new StackPanel();
+    group.Children.Add(nested);
+    var independent = new NavigationButton { IsChecked = true };
+    nested.Children.Add(independent);
+    source.IsChecked = true;
+    Check(first.IsChecked && !second.IsChecked && independent.IsChecked,
+        "Selecting through a binding must affect only immediate siblings.");
+    group.Children.Remove(first);
+    nested.Children.Add(first);
+    Check(first.IsChecked && !independent.IsChecked, "Moving a selected button must reconcile its new group.");
+    second.IsChecked = true;
+    Check(first.IsChecked && second.IsChecked, "Moving a button must release it from its old group.");
+}
+Console.WriteLine("PASS: NavigationButton groups, initial selection, two-way binding and reparenting.");
 
 var size = new Size(200, 120);
 var normalized = SuperellipseGeometry.Create(size, new CornerRadius(0, 60, 180, 90), 10);

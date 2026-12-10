@@ -110,13 +110,41 @@ public class ReliefSurface : Control
         set => SetValue(LightAngleProperty, value); 
     }
 
+    public static readonly StyledProperty<Color> GlowColorProperty =
+        AvaloniaProperty.Register<ReliefSurface, Color>(nameof(GlowColor));
+
+    public Color GlowColor
+    {
+        get => GetValue(GlowColorProperty);
+        set => SetValue(GlowColorProperty, value);
+    }
+
+    public static readonly StyledProperty<double> GlowOpacityProperty =
+        AvaloniaProperty.Register<ReliefSurface, double>(nameof(GlowOpacity),
+            validate: value => value >= 0 && value <= 1);
+
+    public double GlowOpacity
+    {
+        get => GetValue(GlowOpacityProperty);
+        set => SetValue(GlowOpacityProperty, value);
+    }
+
+    public static readonly StyledProperty<SelectionGlowPosition> GlowPositionProperty =
+        AvaloniaProperty.Register<ReliefSurface, SelectionGlowPosition>(nameof(GlowPosition), SelectionGlowPosition.Bottom);
+
+    public SelectionGlowPosition GlowPosition
+    {
+        get => GetValue(GlowPositionProperty);
+        set => SetValue(GlowPositionProperty, value);
+    }
+
     static ReliefSurface()
     {
         AffectsRender<ReliefSurface>(
             BackgroundProperty, 
             CornerRadiusProperty, 
             CornerSmoothingProperty,
-            ReliefPlacementProperty);
+            ReliefPlacementProperty, GlowColorProperty, GlowOpacityProperty, GlowPositionProperty);
 
         AffectsMeasure<ReliefSurface>(ChildProperty, PaddingProperty);
     }
@@ -243,7 +271,7 @@ public class ReliefSurface : Control
             CornerSmoothing, 
             foreground is null ? Depth : 0,
             LightStrength, 
-            LightAngle));
+            LightAngle, GlowColor, GlowOpacity, GlowPosition));
     }
 
     private sealed class ForegroundLayer(ReliefSurface owner) : Control

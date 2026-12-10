@@ -8,6 +8,8 @@ uniform float3 light;
 uniform float aa;
 uniform float opacity;
 uniform float overlay;
+uniform float4 glow;
+uniform float2 glowOrigin;
 
 // First-order signed distance to a superellipse in a corner's local coordinates.
 float corner(float2 q, float r) {
@@ -44,6 +46,13 @@ half4 main(float2 p) {
     half4 sampleColor = overlay > 0 ? half4(0.5, 0.5, 0.5, 1) : background.eval(p);
     float alpha = float(sampleColor.a);
     float3 color = float3(sampleColor.rgb) / max(alpha, 0.00001);
+    if (glow.a > 0) {
+        float2 offset = (p / size - glowOrigin) * 2;
+        float weight = glow.a * exp(-4 * dot(offset, offset));
+        float combined = weight + alpha * (1 - weight);
+        color = (glow.rgb * weight + color * alpha * (1 - weight)) / max(combined, 0.00001);
+        alpha = combined;
+    }
     if (bevel) {
         float epsilon = max(aa * 0.25, 0.001);
         float2 gradient = float2(

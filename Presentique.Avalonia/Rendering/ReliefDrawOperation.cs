@@ -1,6 +1,7 @@
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Media;
 using Avalonia.Skia;
+using Presentique.Avalonia.Controls;
 using SkiaSharp;
 using Avalonia;
 
@@ -13,7 +14,10 @@ internal sealed class ReliefDrawOperation(
     double smoothing,
     double depth,
     double strength,
-    double angle) : ICustomDrawOperation
+    double angle,
+    Color glowColor = default,
+    double glowOpacity = 0,
+    SelectionGlowPosition glowPosition = SelectionGlowPosition.Bottom) : ICustomDrawOperation
 {
     public Rect Bounds { get; } = bounds;
 
@@ -23,6 +27,10 @@ internal sealed class ReliefDrawOperation(
     private double Depth { get; } = depth;
     private double Strength { get; } = strength;
     private double Angle { get; } = angle;
+
+    private Color GlowColor { get; } = glowColor;
+    private double GlowOpacity { get; } = glowOpacity;
+    private SelectionGlowPosition GlowPosition { get; } = glowPosition;
 
     public void Dispose() { }
 
@@ -35,7 +43,10 @@ internal sealed class ReliefDrawOperation(
         && Strength == operation.Strength
         && Bounds == operation.Bounds
         && Depth == operation.Depth
-        && Angle == operation.Angle;
+        && Angle == operation.Angle
+        && GlowColor == operation.GlowColor
+        && GlowOpacity == operation.GlowOpacity
+        && GlowPosition == operation.GlowPosition;
 
     public void Render(ImmediateDrawingContext context)
     {
@@ -76,6 +87,15 @@ internal sealed class ReliefDrawOperation(
             ["light"] = GetLightDirection(),
             ["aa"] = (float)(0.75 / GetPixelScale(matrix)),
             ["overlay"] = Background is null ? 1f : 0f,
+            ["glow"] = new[] { GlowColor.R / 255f, GlowColor.G / 255f, GlowColor.B / 255f,
+                (float)(GlowColor.A / 255.0 * GlowOpacity) },
+            ["glowOrigin"] = GlowPosition switch
+            {
+                SelectionGlowPosition.Left => new[] { 0f, 0.5f },
+                SelectionGlowPosition.Top => new[] { 0.5f, 0f },
+                SelectionGlowPosition.Right => new[] { 1f, 0.5f },
+                _ => new[] { 0.5f, 1f }
+            },
             ["opacity"] = opacity
         };
     }

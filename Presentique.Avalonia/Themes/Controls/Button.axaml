@@ -99,7 +99,6 @@
                             IsHitTestVisible="False">
                             <PathIcon x:Name="PART_Icon"
                                       Data="{TemplateBinding Icon}"
-                                      Foreground="{TemplateBinding Foreground}"
                                       VerticalAlignment="Center"
                                       HorizontalAlignment="Center"/>
                             <ContentPresenter x:Name="PART_ContentPresenter"
@@ -179,6 +178,44 @@
         
         </Style>
 
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type controls:NavigationButton}"
+                  TargetType="controls:NavigationButton"
+                  BasedOn="{StaticResource {x:Type controls:Button}}">
+        <!-- Animate the resolved depth and foreground on the template parts, so a
+             local value or binding on the button survives the checked override. -->
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+            </Transitions>
+        </Setter>
+        <Style Selector="^ /template/ controls|ReliefSurface">
+            <Setter Property="GlowColor" Value="{DynamicResource SystemAccentColor}"/>
+            <Setter Property="GlowPosition" Value="{Binding SelectionGlowPosition, RelativeSource={RelativeSource TemplatedParent}, x:DataType=controls:NavigationButton}"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Depth" Duration="0:0:0.2" Easing="BackEaseOut"/>
+                    <DoubleTransition Property="GlowOpacity" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ Grid">
+            <Setter Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}, x:DataType=controls:NavigationButton}"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="TextElement.Foreground" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:checked /template/ controls|ReliefSurface">
+            <Setter Property="Depth" Value="-3"/>
+            <Setter Property="GlowOpacity" Value="0.62"/>
+        </Style>
+        <Style Selector="^:checked /template/ Grid">
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+        </Style>
     </ControlTheme>
 
 </ResourceDictionary>

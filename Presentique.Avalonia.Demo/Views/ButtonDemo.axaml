@@ -28,5 +28,20 @@
         </WrapPanel>
         <c:Button x:Name="Preview" Content="{Binding #Editor.Text}"
                   UseSquareShape="{Binding #SquareToggle.IsChecked, TargetNullValue=False}"/>
+        <TextBlock Text="NavigationButton" FontSize="20"/>
+        <WrapPanel>
+            <c:NavigationButton Content="Left" SelectionGlowPosition="Left" IsChecked="True"/>
+            <c:NavigationButton Content="Top" Icon="{StaticResource Diamond}" SelectionGlowPosition="Top" IsChecked="True"/>
+            <c:NavigationButton Height="42" FontSize="20" Icon="{StaticResource Diamond}"
+                                AutomationProperties.Name="Right glow" SelectionGlowPosition="Right" IsChecked="True"/>
+            <c:NavigationButton Width="144" Height="56" Content="Bottom" IsChecked="True"/>
+        </WrapPanel>
+        <WrapPanel>
+            <CheckBox x:Name="SelectionToggle" Content="Selected"/>
+            <c:NavigationButton Content="Toggle selection" Depth="8" Icon="{StaticResource Diamond}"
+                                IsChecked="{Binding #SelectionToggle.IsChecked, TargetNullValue=False}"/>
+            <c:NavigationButton Content="Disabled" IsEnabled="False"/>
+            <c:NavigationButton Content="Selected" IsEnabled="False" IsChecked="True"/>
+        </WrapPanel>
     </StackPanel>
 </UserControl>
