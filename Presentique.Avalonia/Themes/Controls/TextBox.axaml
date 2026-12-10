@@ -1,0 +1,123 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Presentique.Avalonia.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="SurfaceMetrics.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <x:Double x:Key="TextBoxInsetDepth">-2</x:Double>
+    <x:Double x:Key="TextBoxFocusedInsetDepth">-4</x:Double>
+
+    <ControlTheme x:Key="{x:Type controls:TextBox}" TargetType="controls:TextBox"
+                  BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource RaisedSurfaceCornerRadius}"/>
+        <Setter Property="Padding" Value="{DynamicResource RaisedSurfacePadding}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Foreground" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+            </Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DataValidationErrors>
+                    <Panel Background="Transparent">
+                        <controls:ReliefSurface x:Name="OuterSurface" Background="{TemplateBinding Background}"
+                                                CornerRadius="{TemplateBinding CornerRadius}" CornerSmoothing="1.5"
+                                                LightAngle="0" Padding="{TemplateBinding Padding}">
+                            <Grid RowDefinitions="Auto,*">
+                                <TextBlock Name="TitleLabel" Text="{TemplateBinding Title}" TextAlignment="Left"
+                                           Margin="{DynamicResource TextBoxTopHeaderMargin}" IsHitTestVisible="False"/>
+                                <controls:ReliefSurface Name="InnerSurface" Grid.Row="1" Background="{TemplateBinding Background}"
+                                                        CornerRadius="{TemplateBinding CornerRadius}" CornerSmoothing="1.5"
+                                                        LightAngle="0" Padding="{DynamicResource TextControlThemePadding}">
+                                    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="{TemplateBinding CornerRadius}">
+                                        <DockPanel>
+                                            <ContentPresenter DockPanel.Dock="Left" Content="{TemplateBinding InnerLeftContent}"
+                                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                            <ContentPresenter DockPanel.Dock="Right" Content="{TemplateBinding InnerRightContent}"
+                                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                            <TextBlock DockPanel.Dock="Top" Name="PART_FloatingPlaceholder" IsVisible="False"
+                                                       Text="{TemplateBinding PlaceholderText}" Foreground="{TemplateBinding PlaceholderForeground}"/>
+                                            <ScrollViewer Name="PART_ScrollViewer" Cursor="IBeam"
+                                                          HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                                          VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                                          AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                                          IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                                          BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
+                                                <Panel>
+                                                    <TextBlock Name="Placeholder" IsHitTestVisible="False"
+                                                               Text="{TemplateBinding PlaceholderText}" Foreground="{TemplateBinding PlaceholderForeground}"
+                                                               TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}"
+                                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                                        <TextBlock.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                                <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="{x:Static StringConverters.IsNullOrEmpty}"/>
+                                                                <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNullOrEmpty}"/>
+                                                            </MultiBinding>
+                                                        </TextBlock.IsVisible>
+                                                    </TextBlock>
+                                                    <TextPresenter Name="PART_TextPresenter" Text="{TemplateBinding Text, Mode=TwoWay}"
+                                                                   CaretIndex="{TemplateBinding CaretIndex}"
+                                                                   CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                                                   SelectionStart="{TemplateBinding SelectionStart}"
+                                                                   SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                                   CaretBrush="{TemplateBinding CaretBrush}"
+                                                                   SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                                   SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                                                   PasswordChar="{TemplateBinding PasswordChar}"
+                                                                   RevealPassword="{TemplateBinding RevealPassword}"
+                                                                   TextWrapping="{TemplateBinding TextWrapping}"
+                                                                   TextAlignment="{TemplateBinding TextAlignment}"
+                                                                   LetterSpacing="{TemplateBinding LetterSpacing}"
+                                                                   LineHeight="{TemplateBinding LineHeight}"
+                                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                </Panel>
+                                            </ScrollViewer>
+                                        </DockPanel>
+                                    </Border>
+                                </controls:ReliefSurface>
+                            </Grid>
+                        </controls:ReliefSurface>
+                    </Panel>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:not(:has-title) /template/ TextBlock#TitleLabel">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="^ /template/ controls|ReliefSurface#OuterSurface">
+            <Setter Property="Depth" Value="{DynamicResource RaisedSurfaceDepth}"/>
+            <Setter Property="RenderTransform" Value="{StaticResource RaisedSurfaceRestTransform}"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Depth" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceDepthEasing}"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource SurfaceTransformDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+                    <DoubleTransition Property="Opacity" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:pointerover:not(:disabled) /template/ controls|ReliefSurface#OuterSurface">
+            <Setter Property="Depth" Value="{DynamicResource RaisedSurfaceHoverDepth}"/>
+            <Setter Property="RenderTransform" Value="{StaticResource RaisedSurfaceHoverTransform}"/>
+        </Style>
+        <Style Selector="^:disabled /template/ controls|ReliefSurface#OuterSurface">
+            <Setter Property="Opacity" Value="0.55"/>
+        </Style>
+        <Style Selector="^ /template/ controls|ReliefSurface#InnerSurface">
+            <Setter Property="Depth" Value="{DynamicResource TextBoxInsetDepth}"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Depth" Duration="{StaticResource SurfaceTransformDuration}" Easing="CubicEaseInOut"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:focus:not(:disabled) /template/ controls|ReliefSurface#InnerSurface">
+            <Setter Property="Depth" Value="{DynamicResource TextBoxFocusedInsetDepth}"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

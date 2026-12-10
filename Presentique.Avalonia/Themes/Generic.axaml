@@ -10,6 +10,7 @@
         <ResourceInclude
             Source="Controls/Button.axaml"/>
 
+        <ResourceInclude Source="Controls/TextBox.axaml"/>
         <ResourceInclude Source="Controls/HorizontalRoller.axaml"/>
     </ResourceDictionary.MergedDictionaries>
 

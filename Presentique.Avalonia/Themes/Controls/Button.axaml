@@ -3,6 +3,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Presentique.Avalonia.Controls">
 
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="SurfaceMetrics.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
     <ControlTheme
         x:Key="{x:Type controls:Button}"
         TargetType="controls:Button">
@@ -17,7 +21,7 @@
 
         <Setter
             Property="RenderTransform"
-            Value="translateY(0px) scaleY(1)"/>
+            Value="{StaticResource RaisedSurfaceRestTransform}"/>
 
         <Setter
             Property="RenderTransformOrigin"
@@ -30,23 +34,23 @@
 
                 <BrushTransition
                     Property="Background"
-                    Duration="0:0:0.2"
-                    Easing="CubicEaseOut"/>
+                    Duration="{StaticResource SurfaceTransitionDuration}"
+                    Easing="{StaticResource SurfaceHoverEasing}"/>
 
                 <BrushTransition
                     Property="Foreground"
-                    Duration="0:0:0.2"
-                    Easing="CubicEaseOut"/>
+                    Duration="{StaticResource SurfaceTransitionDuration}"
+                    Easing="{StaticResource SurfaceHoverEasing}"/>
 
                 <TransformOperationsTransition
                     Property="RenderTransform"
-                    Duration="0:0:0.15"
-                    Easing="CubicEaseOut"/>
+                    Duration="{StaticResource SurfaceTransformDuration}"
+                    Easing="{StaticResource SurfaceHoverEasing}"/>
 
                 <DoubleTransition
                     Property="Depth"
-                    Duration="0:0:0.2"
-                    Easing="BackEaseOut"/>
+                    Duration="{StaticResource SurfaceTransitionDuration}"
+                    Easing="{StaticResource SurfaceDepthEasing}"/>
 
             </Transitions>
 
@@ -62,7 +66,7 @@
 
         <Setter
             Property="Depth"
-            Value="4"/>
+            Value="{StaticResource RaisedSurfaceDepth}"/>
 
         <Setter
             Property="CornerSmoothing"
@@ -70,11 +74,11 @@
 
         <Setter
             Property="CornerRadius"
-            Value="20"/>
+            Value="{StaticResource RaisedSurfaceCornerRadius}"/>
 
         <Setter
             Property="Padding"
-            Value="15"/>
+            Value="{StaticResource RaisedSurfacePadding}"/>
 
         <Setter
             Property="Template">
@@ -149,11 +153,11 @@
 
             <Setter
                 Property="Depth"
-                Value="5"/>
+                Value="{StaticResource RaisedSurfaceHoverDepth}"/>
 
             <Setter
                 Property="RenderTransform"
-                Value="translateY(-2px) scaleY(1.05)"/>
+                Value="{StaticResource RaisedSurfaceHoverTransform}"/>
 
         </Style>
 
@@ -187,8 +191,8 @@
              local value or binding on the button survives the checked override. -->
         <Setter Property="Transitions">
             <Transitions>
-                <BrushTransition Property="Background" Duration="0:0:0.2" Easing="CubicEaseOut"/>
-                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" Easing="CubicEaseOut"/>
+                <BrushTransition Property="Background" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource SurfaceTransformDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
             </Transitions>
         </Setter>
         <Style Selector="^ /template/ controls|ReliefSurface">
@@ -196,8 +200,8 @@
             <Setter Property="GlowPosition" Value="{Binding SelectionGlowPosition, RelativeSource={RelativeSource TemplatedParent}, x:DataType=controls:NavigationButton}"/>
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Depth" Duration="0:0:0.2" Easing="BackEaseOut"/>
-                    <DoubleTransition Property="GlowOpacity" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+                    <DoubleTransition Property="Depth" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceDepthEasing}"/>
+                    <DoubleTransition Property="GlowOpacity" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
                 </Transitions>
             </Setter>
         </Style>
@@ -205,7 +209,7 @@
             <Setter Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}, x:DataType=controls:NavigationButton}"/>
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="TextElement.Foreground" Duration="0:0:0.2" Easing="CubicEaseOut"/>
+                    <BrushTransition Property="TextElement.Foreground" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
                 </Transitions>
             </Setter>
         </Style>

@@ -28,6 +28,20 @@
 
        </StackPanel>
 
+       <ScrollViewer Grid.Column="1" Margin="20,0">
+           <StackPanel Spacing="12" MaxWidth="520">
+               <Button Content="Switch light / dark theme" Click="ToggleTheme"/>
+               <controls:TextBox Title="Name" PlaceholderText="Enter your name"/>
+               <controls:TextBox PlaceholderText="Untitled field"/>
+               <controls:TextBox Title="Project" Text="Presentique"/>
+               <controls:TextBox Title="Reference" Text="PQ-1024" IsReadOnly="True"/>
+               <controls:TextBox Title="Unavailable" Text="Disabled" IsEnabled="False"/>
+               <controls:TextBox Title="Password" PasswordChar="●" Width="240" HorizontalAlignment="Left"/>
+               <controls:TextBox Title="Notes" Height="140" AcceptsReturn="True" AcceptsTab="True"
+                                 TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                 PlaceholderText="Write a few lines"/>
+           </StackPanel>
+       </ScrollViewer>
    </Grid>
 
 </controls:Window>
