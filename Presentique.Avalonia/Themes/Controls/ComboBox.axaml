@@ -1,0 +1,182 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="using:Presentique.Avalonia.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="SurfaceMetrics.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="ComboBoxInsetShade" Color="{DynamicResource SystemChromeMediumColor}"/>
+            <SolidColorBrush x:Key="ComboBoxHoverFill" Color="{DynamicResource SystemChromeLowColor}"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="ComboBoxInsetShade" Color="{DynamicResource SystemChromeLowColor}"/>
+            <SolidColorBrush x:Key="ComboBoxHoverFill" Color="{DynamicResource SystemChromeMediumColor}"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <ControlTheme x:Key="PresentiqueComboBoxItem" TargetType="ComboBoxItem">
+        <Setter Property="Margin" Value="2"/>
+        <Setter Property="Padding" Value="{DynamicResource TextControlThemePadding}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <c:ComboBoxItemSurface Depth="2" BaseColor="{DynamicResource SystemChromeMediumLowColor}"
+                                       EndColor="{DynamicResource SystemChromeMediumLowColor}"
+                                       Padding="{TemplateBinding Padding}" CornerRadius="{TemplateBinding CornerRadius}">
+                    <c:ComboBoxItemSurface.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Depth" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceDepthEasing}"/>
+                            <ColorTransition Property="BaseColor" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+                            <ColorTransition Property="EndColor" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+                        </Transitions>
+                    </c:ComboBoxItemSurface.Transitions>
+                    <Grid ColumnDefinitions="*,20" Background="Transparent">
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        <PathIcon Name="Check" Grid.Column="1" Width="12" Height="12" IsVisible="False"
+                                  Data="M0,6 L2,4 L5,7 L12,0 L14,2 L5,11 Z"/>
+                    </Grid>
+                </c:ComboBoxItemSurface>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ c|ComboBoxItemSurface">
+            <Setter Property="Depth" Value="3"/>
+        </Style>
+        <Style Selector="^:pressed /template/ c|ComboBoxItemSurface">
+            <Setter Property="Depth" Value="-3"/>
+        </Style>
+        <Style Selector="^:selected /template/ c|ComboBoxItemSurface">
+            <Setter Property="Depth" Value="-3"/>
+        </Style>
+        <Style Selector="^:disabled /template/ c|ComboBoxItemSurface">
+            <Setter Property="Depth" Value="0"/>
+        </Style>
+        <Style Selector="^:selected /template/ c|ComboBoxItemSurface">
+            <Setter Property="EndColor" Value="{DynamicResource SystemAccentColor}"/>
+        </Style>
+        <Style Selector="^:selected /template/ PathIcon#Check">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <Style Selector="^:focus-visible">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type c:ComboBox}" TargetType="c:ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="ItemContainerTheme" Value="{StaticResource PresentiqueComboBoxItem}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RaisedSurfaceCornerRadius}"/>
+        <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Transitions">
+            <Transitions><BrushTransition Property="Foreground" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/></Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DataValidationErrors>
+                    <Grid RowDefinitions="Auto,*" Background="Transparent">
+                        <TextBlock Name="TitleLabel" Text="{TemplateBinding Title}" Margin="{DynamicResource TextBoxTopHeaderMargin}"
+                                   IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        <c:ReliefSurface Name="Outer" Grid.Row="1" Padding="4" Depth="3" Background="{TemplateBinding Background}"
+                                         RenderTransform="{StaticResource RaisedSurfaceRestTransform}" CornerRadius="{TemplateBinding CornerRadius}">
+                            <c:ReliefSurface Name="Inner" Depth="-3" Background="{DynamicResource ComboBoxInsetShade}" CornerRadius="{TemplateBinding CornerRadius}">
+                                <Grid ColumnDefinitions="*,Auto" Background="Transparent" Margin="4">
+                                    <TextBlock Name="Hint" Text="{TemplateBinding PlaceholderText}" Foreground="{TemplateBinding PlaceholderForeground}"
+                                               Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                               IsVisible="{TemplateBinding SelectionBoxItem, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                    <ContentPresenter Name="SelectionPresenter" Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      Padding="{TemplateBinding Padding}" IsHitTestVisible="False"
+                                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                      IsVisible="{TemplateBinding IsEditable, Converter={x:Static BoolConverters.Not}}"/>
+                                    <TextBox Name="PART_EditableTextBox" Text="{TemplateBinding Text, Mode=TwoWay}" Background="Transparent"
+                                             BorderThickness="0" Padding="{TemplateBinding Padding}" IsVisible="{TemplateBinding IsEditable}"
+                                             PlaceholderText="{TemplateBinding PlaceholderText}"/>
+                                    <c:Button Name="DropDownButton" Grid.Column="1" Padding="6" Focusable="False" IsTabStop="False"
+                                              AutomationProperties.Name="Toggle drop-down"
+                                              Background="{TemplateBinding Background}" Foreground="{TemplateBinding Foreground}"
+                                              CornerRadius="{DynamicResource ControlCornerRadius}">
+                                        <PathIcon Name="ChevronDown" Width="14" Height="14" RenderTransform="rotate(0deg)"
+                                                  Data="M0,2 L2,0 L7,5 L12,0 L14,2 L7,9 Z">
+                                            <PathIcon.Transitions>
+                                                <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/></Transitions>
+                                            </PathIcon.Transitions>
+                                        </PathIcon>
+                                    </c:Button>
+                                </Grid>
+                            </c:ReliefSurface>
+                        </c:ReliefSurface>
+                        <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                               PlacementTarget="{Binding #Outer}" Placement="Bottom" PlacementConstraintAdjustment="FlipY,SlideX,ResizeY"
+                               IsLightDismissEnabled="True" WindowManagerAddShadowHint="False"
+                               MinWidth="{Binding #Outer.Bounds.Width}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                            <c:ReliefSurface Name="PopupSurface" Depth="3" Padding="4" CornerRadius="{TemplateBinding CornerRadius}" Background="{TemplateBinding Background}">
+                                <c:ReliefSurface Depth="-3" Padding="4" CornerRadius="{TemplateBinding CornerRadius}" Background="{DynamicResource ComboBoxInsetShade}">
+                                    <ScrollViewer IsScrollChainingEnabled="False"
+                                                  VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                                  HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}">
+                                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                                    </ScrollViewer>
+                                </c:ReliefSurface>
+                            </c:ReliefSurface>
+                        </Popup>
+                    </Grid>
+                </DataValidationErrors>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ c|ReliefSurface#Outer, ^ /template/ c|ReliefSurface#Inner">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Depth" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceDepthEasing}"/>
+                    <BrushTransition Property="Background" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource SurfaceTransformDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^[IsEditable=True] /template/ TextBlock#Hint">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="^:pointerover:not(:disabled) /template/ c|ReliefSurface#Outer">
+            <Setter Property="RenderTransform" Value="{StaticResource RaisedSurfaceHoverTransform}"/>
+        </Style>
+        <Style Selector="^:pointerover:not(:disabled)">
+            <Setter Property="Background" Value="{DynamicResource ComboBoxHoverFill}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+        </Style>
+        <Style Selector="^:pointerover /template/ c|ReliefSurface#Outer">
+            <Setter Property="Depth" Value="4"/>
+        </Style>
+        <Style Selector="^:pressed /template/ c|ReliefSurface#Outer, ^:toggle-pressed /template/ c|ReliefSurface#Outer">
+            <Setter Property="Depth" Value="2"/>
+        </Style>
+        <Style Selector="^:pressed /template/ c|ReliefSurface#Inner, ^:toggle-pressed /template/ c|ReliefSurface#Inner">
+            <Setter Property="Depth" Value="-4"/>
+        </Style>
+        <Style Selector="^[IsDropDownOpen=True] /template/ c|ReliefSurface#Outer">
+            <Setter Property="Depth" Value="3"/>
+        </Style>
+        <Style Selector="^[IsDropDownOpen=True] /template/ c|ReliefSurface#Inner">
+            <Setter Property="Depth" Value="-4"/>
+        </Style>
+        <Style Selector="^:disabled /template/ c|ReliefSurface#Outer">
+            <Setter Property="Depth" Value="0"/>
+        </Style>
+        <Style Selector="^:disabled /template/ c|ReliefSurface#Inner">
+            <Setter Property="Depth" Value="-1"/>
+        </Style>
+        <Style Selector="^[IsDropDownOpen=True] /template/ PathIcon#ChevronDown">
+            <Setter Property="RenderTransform" Value="rotate(180deg)"/>
+        </Style>
+        <Style Selector="^:focus-visible">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource ComboBoxForegroundDisabled}"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

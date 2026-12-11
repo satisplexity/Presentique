@@ -31,6 +31,22 @@
        <ScrollViewer Grid.Column="1" Margin="20,0">
            <StackPanel Spacing="12" MaxWidth="520">
                <Button Content="Switch light / dark theme" Click="ToggleTheme"/>
+               <Button Content="Change accent color" Click="ChangeAccent"/>
+               <controls:ComboBox ItemsSource="{Binding Formats}"/>
+               <controls:ComboBox Title="Slide format" ItemsSource="{Binding Formats}" SelectedIndex="1"/>
+               <controls:ComboBox PlaceholderText="Choose an export format" ItemsSource="{Binding Formats}"/>
+               <controls:ComboBox Title="Slide number" ItemsSource="{Binding SlideNumbers}" MaxDropDownHeight="200" SelectedIndex="0"/>
+               <controls:ComboBox Title="Slide layout" ItemsSource="{Binding Layouts}" SelectedIndex="0">
+                   <controls:ComboBox.ItemTemplate>
+                       <DataTemplate x:DataType="vm:SlideLayout">
+                           <StackPanel Orientation="Horizontal" Spacing="8">
+                               <PathIcon Width="16" Height="16" Data="{Binding Icon}"/>
+                               <TextBlock Text="{Binding Name}"/>
+                           </StackPanel>
+                       </DataTemplate>
+                   </controls:ComboBox.ItemTemplate>
+               </controls:ComboBox>
+               <controls:ComboBox Title="Locked format" ItemsSource="{Binding Formats}" SelectedIndex="2" IsEnabled="False"/>
                <controls:TextBox Title="Name" PlaceholderText="Enter your name"/>
                <controls:TextBox PlaceholderText="Untitled field"/>
                <controls:TextBox Title="Project" Text="Presentique"/>
