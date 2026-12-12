@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Presentique.Controls"
+             xmlns:local="using:Presentique.Avalonia.Demo.Views"
+             x:DataType="local:SwitchDemo"
+             x:Class="Presentique.Avalonia.Demo.Views.SwitchDemo">
+    <StackPanel Spacing="10">
+        <TextBlock Text="Switch" FontSize="20"/>
+        <StackPanel Orientation="Horizontal" Spacing="14">
+            <p:Switch AutomationProperties.Name="Compact" Width="64" Height="32" Padding="4" Depth="3" CornerRadius="7"/>
+            <p:Switch AutomationProperties.Name="Amber" IsChecked="True" IndicatorActiveBrush="#FFB451"/>
+            <p:Switch AutomationProperties.Name="Deep relief" Width="110" Height="56" Padding="7"
+                      Depth="7" IsChecked="True" IndicatorActiveBrush="#58E3BA">
+                <p:Switch.Resources>
+                    <x:Double x:Key="SwitchFrameDepth">-6</x:Double>
+                </p:Switch.Resources>
+            </p:Switch>
+            <p:Switch AutomationProperties.Name="Disabled off" IsEnabled="False"/>
+            <p:Switch AutomationProperties.Name="Disabled on" IsEnabled="False" IsChecked="True"/>
+        </StackPanel>
+        <TextBlock Text="Hover, press and hold, or tap Space repeatedly to reverse the motion." TextWrapping="Wrap"/>
+        <StackPanel Orientation="Horizontal" Spacing="16">
+            <p:Switch Name="Preview" AutomationProperties.Name="Preview"
+                      IsChecked="{Binding #State.IsChecked, Mode=TwoWay}"
+                      IsEnabled="{Binding #Enabled.IsChecked}"
+                      IsAnimationEnabled="{Binding #Animate.IsChecked}"
+                      Width="{Binding #SizeSlider.Value}" Depth="{Binding #Bevel.Value}"/>
+            <CheckBox Name="State" Content="On"/>
+            <CheckBox Name="Enabled" Content="Enabled" IsChecked="True"/>
+            <CheckBox Name="Animate" Content="Animate" IsChecked="True"/>
+        </StackPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="16" RowDefinitions="Auto,Auto" RowSpacing="6">
+            <StackPanel>
+                <TextBlock Text="{Binding #Duration.Value, StringFormat='Duration · {0:0} ms'}"/>
+                <Slider Name="Duration" Maximum="400" Value="180" ValueChanged="UpdateDuration"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="Bevel depth"/>
+                <Slider Name="Bevel" Minimum="1" Maximum="8" Value="4"/>
+            </StackPanel>
+            <StackPanel Grid.Row="1">
+                <TextBlock Text="Width"/>
+                <Slider Name="SizeSlider" Minimum="68" Maximum="136" Value="84"/>
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="1">
+                <TextBlock Text="Indicator halo"/>
+                <Slider Name="Halo" Maximum="0.6" Value="0.22" ValueChanged="UpdateHalo"/>
+            </StackPanel>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Indicator" VerticalAlignment="Center"/>
+            <Button Content="Theme" Click="SelectAccent"/>
+            <Button Content="Amber" Tag="#FFB451" Click="SelectAccent"/>
+            <Button Content="Mint" Tag="#58E3BA" Click="SelectAccent"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

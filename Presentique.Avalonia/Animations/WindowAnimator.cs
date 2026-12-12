@@ -264,7 +264,6 @@ internal sealed class WindowAnimator
 
     private nint ObserveNativeInput(nint handle, uint message, nint wParam, nint lParam, ref bool handled)
     {
-        // Yield immediately to native move/resize, keyboard, Snap, display and settings changes.
         const uint systemCommand = 0x0112, enterSizeMove = 0x0231, displayChange = 0x007E;
         const uint dpiChanged = 0x02E0, settingChange = 0x001A, nonClientLeftDown = 0x00A1, positionChanging = 0x0046;
         if (!internalChange && action != Role.None &&

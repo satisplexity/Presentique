@@ -1,0 +1,118 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:p="using:Presentique.Controls"
+                    xmlns:c="using:Presentique.Avalonia.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="SurfaceMetrics.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <x:Double x:Key="PresentiqueScrollBarThickness">22</x:Double>
+    <x:Double x:Key="PresentiqueScrollBarButtonLength">16</x:Double>
+    <x:Double x:Key="PresentiqueScrollBarThumbMinimum">24</x:Double>
+    <x:Double x:Key="PresentiqueScrollBarTrackDepth">-3</x:Double>
+    <x:Boolean x:Key="PresentiqueScrollBarShowButtons">True</x:Boolean>
+
+
+    <ControlTemplate x:Key="ScrollBarRaisedPart" TargetType="TemplatedControl">
+        <c:ReliefSurface Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                         Depth="{DynamicResource RaisedSurfaceDepth}">
+            <c:ReliefSurface.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="Depth" Duration="{StaticResource SurfaceTransitionDuration}"
+                                      Easing="{StaticResource SurfaceDepthEasing}"/>
+                    <BrushTransition Property="Background" Duration="{StaticResource SurfaceTransitionDuration}"
+                                     Easing="{StaticResource SurfaceHoverEasing}"/>
+                </Transitions>
+            </c:ReliefSurface.Transitions>
+        </c:ReliefSurface>
+    </ControlTemplate>
+
+    <ControlTheme x:Key="ScrollBarRaisedControl" TargetType="TemplatedControl">
+        <Setter Property="Template" Value="{StaticResource ScrollBarRaisedPart}"/>
+        <Style Selector="^:pointerover /template/ c|ReliefSurface">
+            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumBrush}"/>
+        </Style>
+        <Style Selector="^:pressed /template/ c|ReliefSurface, ^:dragging /template/ c|ReliefSurface">
+            <Setter Property="Depth" Value="1"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="ScrollBarPageButton" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <ControlTemplate><Panel Background="Transparent"/></ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type p:ScrollBar}" TargetType="p:ScrollBar">
+        <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/>
+        <Setter Property="Padding" Value="3"/>
+        <Setter Property="CornerRadius" Value="999"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <c:ReliefSurface Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                                 Padding="{TemplateBinding Padding}" Depth="{DynamicResource PresentiqueScrollBarTrackDepth}">
+                    <DockPanel>
+                        <RepeatButton Name="PART_LineUpButton" Classes="raised line" Theme="{StaticResource ScrollBarRaisedControl}"/>
+                        <RepeatButton Name="PART_LineDownButton" Classes="raised line" Theme="{StaticResource ScrollBarRaisedControl}"/>
+                        <p:ScrollBarTrack Name="PART_Track" Orientation="{TemplateBinding Orientation}"
+                               Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                               Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                               ViewportSize="{TemplateBinding ViewportSize}">
+                            <Track.DecreaseButton>
+                                <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource ScrollBarPageButton}"/>
+                            </Track.DecreaseButton>
+                            <Track.Thumb><Thumb Classes="raised" Theme="{StaticResource ScrollBarRaisedControl}"/></Track.Thumb>
+                            <Track.IncreaseButton>
+                                <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource ScrollBarPageButton}"/>
+                            </Track.IncreaseButton>
+                        </p:ScrollBarTrack>
+                    </DockPanel>
+                </c:ReliefSurface>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ :is(TemplatedControl).raised">
+            <Setter Property="Background" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}, x:DataType=p:ScrollBar}"/>
+            <Setter Property="CornerRadius" Value="{Binding CornerRadius, RelativeSource={RelativeSource TemplatedParent}, x:DataType=p:ScrollBar}"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+        </Style>
+        <Style Selector="^ /template/ RepeatButton.line">
+            <Setter Property="IsVisible" Value="{DynamicResource PresentiqueScrollBarShowButtons}"/>
+        </Style>
+        <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5"/></Style>
+        <Style Selector="^:horizontal">
+            <Setter Property="Height" Value="{DynamicResource PresentiqueScrollBarThickness}"/>
+        </Style>
+        <Style Selector="^:horizontal /template/ Thumb">
+            <Setter Property="MinWidth" Value="{DynamicResource PresentiqueScrollBarThumbMinimum}"/>
+        </Style>
+        <Style Selector="^:horizontal /template/ RepeatButton.line">
+            <Setter Property="Width" Value="{DynamicResource PresentiqueScrollBarButtonLength}"/>
+        </Style>
+        <Style Selector="^:horizontal /template/ RepeatButton#PART_LineDownButton">
+            <Setter Property="DockPanel.Dock" Value="Right"/>
+        </Style>
+        <Style Selector="^:vertical">
+            <Setter Property="Width" Value="{DynamicResource PresentiqueScrollBarThickness}"/>
+        </Style>
+        <Style Selector="^:vertical /template/ Thumb">
+            <Setter Property="MinHeight" Value="{DynamicResource PresentiqueScrollBarThumbMinimum}"/>
+        </Style>
+        <Style Selector="^:vertical /template/ RepeatButton.line">
+            <Setter Property="Height" Value="{DynamicResource PresentiqueScrollBarButtonLength}"/>
+        </Style>
+        <Style Selector="^:vertical /template/ RepeatButton#PART_LineUpButton">
+            <Setter Property="DockPanel.Dock" Value="Top"/>
+        </Style>
+        <Style Selector="^:vertical /template/ RepeatButton#PART_LineDownButton">
+            <Setter Property="DockPanel.Dock" Value="Bottom"/>
+        </Style>
+        <Style Selector="^:vertical /template/ :is(Track)">
+            <Setter Property="IsDirectionReversed" Value="True"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

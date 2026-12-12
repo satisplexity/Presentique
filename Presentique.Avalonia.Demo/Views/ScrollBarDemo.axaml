@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Presentique.Controls"
+             xmlns:vm="using:Presentique.Avalonia.Demo.ViewModels"
+             x:DataType="vm:MainViewModel"
+             x:Class="Presentique.Avalonia.Demo.Views.ScrollBarDemo">
+    <StackPanel Spacing="8">
+        <TextBlock Text="ScrollBar" FontSize="20"/>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+            <p:ScrollBar Name="VerticalBar" Orientation="Vertical" Height="140" Maximum="100"
+                         ViewportSize="{Binding #Viewport.Value}" Value="25"/>
+            <StackPanel Grid.Column="1" Spacing="6">
+                <TextBlock Text="Viewport size"/>
+                <Slider Name="Viewport" Minimum="5" Maximum="150" Value="35"/>
+                <TextBlock Text="Bar thickness"/>
+                <Slider Name="ThicknessSlider" Minimum="12" Maximum="36" Value="22"/>
+                <p:ScrollBar Name="HorizontalBar" Orientation="Horizontal" Maximum="100"
+                             Height="{Binding #ThicknessSlider.Value}" ViewportSize="{Binding #Viewport.Value}"
+                             Value="{Binding #VerticalBar.Value, Mode=TwoWay}"/>
+            </StackPanel>
+        </Grid>
+        <TextBlock Text="Without step buttons"/>
+        <p:ScrollBar Orientation="Horizontal" Height="14" Value="60" Maximum="100" ViewportSize="100">
+            <p:ScrollBar.Resources>
+                <x:Boolean x:Key="PresentiqueScrollBarShowButtons">False</x:Boolean>
+            </p:ScrollBar.Resources>
+        </p:ScrollBar>
+        <TextBlock Text="Disabled"/>
+        <p:ScrollBar Orientation="Horizontal" IsEnabled="False" Maximum="100" Value="40" ViewportSize="15"/>
+        <TextBlock Text="ScrollViewer"/>
+        <ScrollViewer Name="ExampleViewer" Height="110" HorizontalScrollBarVisibility="Auto">
+            <ScrollViewer.Template>
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+                        <ScrollContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                        <p:ScrollBar Name="PART_VerticalScrollBar" Grid.Column="1" Orientation="Vertical"/>
+                        <p:ScrollBar Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal"/>
+                    </Grid>
+                </ControlTemplate>
+            </ScrollViewer.Template>
+            <ItemsControl ItemsSource="{Binding Formats}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <TextBlock Width="640" Height="56" VerticalAlignment="Center" Text="{Binding}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </StackPanel>
+</UserControl>

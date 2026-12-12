@@ -57,6 +57,8 @@
                                  TextWrapping="Wrap" VerticalContentAlignment="Top"
                                  PlaceholderText="Write a few lines"/>
                <views:TextBoxAnimations/>
+               <views:ScrollBarDemo/>
+               <views:SwitchDemo/>
            </StackPanel>
        </ScrollViewer>
    </Grid>

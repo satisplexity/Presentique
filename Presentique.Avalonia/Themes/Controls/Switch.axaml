@@ -1,0 +1,84 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:p="using:Presentique.Controls"
+                    xmlns:c="using:Presentique.Avalonia.Controls">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="SwitchSocket">#646971</SolidColorBrush>
+            <SolidColorBrush x:Key="SwitchFace">#DDDFe2</SolidColorBrush>
+            <SolidColorBrush x:Key="SwitchActiveFace">#EFF1F4</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="SwitchSocket">#16171A</SolidColorBrush>
+            <SolidColorBrush x:Key="SwitchFace">#494B50</SolidColorBrush>
+            <SolidColorBrush x:Key="SwitchActiveFace">#55585F</SolidColorBrush>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <x:Double x:Key="SwitchFrameDepth">-4</x:Double>
+    <x:Double x:Key="SwitchGlowIntensity">0.22</x:Double>
+    <ControlTheme x:Key="{x:Type p:Switch}" TargetType="p:Switch">
+        <Setter Property="Width" Value="84"/>
+        <Setter Property="Height" Value="42"/>
+        <Setter Property="Padding" Value="5"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Background" Value="{DynamicResource SwitchSocket}"/>
+        <Setter Property="UncheckedBackground" Value="{DynamicResource SwitchFace}"/>
+        <Setter Property="CheckedBackground" Value="{DynamicResource SwitchActiveFace}"/>
+        <Setter Property="IndicatorBrush" Value="#23252A"/>
+        <Setter Property="IndicatorActiveBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent">
+                    <c:ReliefSurface Name="Frame" Depth="{DynamicResource SwitchFrameDepth}"
+                                     Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                                     Padding="{TemplateBinding Padding}" CornerSmoothing="0.6" IsHitTestVisible="False">
+                        <p:RockerSurface Name="Rocker" Depth="{TemplateBinding Depth}"
+                                         CornerRadius="{TemplateBinding CornerRadius}" CornerSmoothing="0.6"
+                                         AnimationDuration="{TemplateBinding AnimationDuration}"
+                                         IsAnimationEnabled="{TemplateBinding IsAnimationEnabled}">
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="*,2*,*" Background="{Binding #Rocker.Shade}">
+                                <c:ReliefSurface Grid.Column="1" Grid.Row="1"
+                                                 HorizontalAlignment="Center" Width="7" CornerRadius="3"
+                                                 Depth="-1.5" Background="{TemplateBinding IndicatorBrush}"/>
+                                <Panel Name="Lamp" Grid.Column="1" Grid.Row="1"
+                                       Opacity="{Binding #Rocker.IndicatorOpacity}">
+                                    <Border Width="11" Margin="0,-1" CornerRadius="5"
+                                            Background="{TemplateBinding IndicatorActiveBrush}"
+                                            Opacity="{DynamicResource SwitchGlowIntensity}"/>
+                                    <Border Width="5" Margin="0,1" CornerRadius="2"
+                                            Background="{TemplateBinding IndicatorActiveBrush}"/>
+                                </Panel>
+                            </Grid>
+                        </p:RockerSurface>
+                    </c:ReliefSurface>
+                    <Border Name="FocusRing" CornerRadius="{TemplateBinding CornerRadius}"
+                            BorderBrush="{DynamicResource SystemControlHighlightAccentBrush}"
+                            BorderThickness="2" IsVisible="False" IsHitTestVisible="False"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ p|RockerSurface">
+            <Setter Property="Background" Value="{Binding UncheckedBackground, RelativeSource={RelativeSource TemplatedParent}, x:DataType=p:Switch}"/>
+        </Style>
+        <Style Selector="^:checked /template/ p|RockerSurface">
+            <Setter Property="Tilt" Value="1"/>
+            <Setter Property="Background" Value="{Binding CheckedBackground, RelativeSource={RelativeSource TemplatedParent}, x:DataType=p:Switch}"/>
+        </Style>
+        <Style Selector="^:pointerover /template/ p|RockerSurface">
+            <Setter Property="LightStrength" Value="1.55"/>
+        </Style>
+        <Style Selector="^:pressed /template/ p|RockerSurface">
+            <Setter Property="Tilt" Value="-0.52"/>
+        </Style>
+        <Style Selector="^:checked:pressed /template/ p|RockerSurface">
+            <Setter Property="Tilt" Value="0.52"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#FocusRing">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.48"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
