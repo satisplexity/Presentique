@@ -9,12 +9,15 @@ using Presentique.Avalonia.Animations;
 
 namespace Presentique.Avalonia.Controls;
 
-/// <summary>Native editor presenter with a render-only layer for short-lived edit effects.</summary>
 public sealed class AnimatedTextPresenter : TextPresenter
 {
     public static readonly StyledProperty<IBrush?> InkProperty =
         AvaloniaProperty.Register<AnimatedTextPresenter, IBrush?>(nameof(Ink));
-    public IBrush? Ink { get => GetValue(InkProperty); set => SetValue(InkProperty, value); }
+    public IBrush? Ink
+    { 
+        get => GetValue(InkProperty); 
+        set => SetValue(InkProperty, value); 
+    }
 
     private readonly SolidColorBrush nativeInk = new();
     private readonly EffectLayer layer;
@@ -49,7 +52,7 @@ public sealed class AnimatedTextPresenter : TextPresenter
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var size = base.ArrangeOverride(finalSize);
+        Size size = base.ArrangeOverride(finalSize);
         layer.Arrange(new Rect(size));
         return size;
     }
@@ -59,11 +62,23 @@ public sealed class AnimatedTextPresenter : TextPresenter
         prepared = null;
         if (!Safe || Editor is not { TextAnimation: not TextAnimationType.None } editor ||
             editor.TextAnimationDuration == TimeSpan.Zero || Ink is not ISolidColorBrush ||
-            (Text?.Length ?? 0) > GlyphScene.MaxTextLength) return;
+            (Text?.Length ?? 0) > GlyphScene.MaxTextLength)
+        {
+            return;
+        }
+
         prepared = GlyphScene.Capture(TextLayout, Text ?? "");
-        if (previous != null) ApplyPending(prepared, Now);
+        if (previous != null)
+        {
+            ApplyPending(prepared, Now);
+        }
+
         anchor = Math.Min(editor.SelectionStart, editor.SelectionEnd);
-        if (backspace && editor.SelectionStart == editor.SelectionEnd) anchor = Math.Max(0, anchor - 1);
+        if (backspace && editor.SelectionStart == editor.SelectionEnd)
+        {
+            anchor = Math.Max(0, anchor - 1);
+        }
+
         preparedAt = Now;
     }
 
@@ -71,28 +86,56 @@ public sealed class AnimatedTextPresenter : TextPresenter
     {
         bool composing = !string.IsNullOrEmpty(PreeditText);
         base.OnPropertyChanged(change);
-        if (layer is null) return;
+        if (layer is null)
+        {
+            return;
+        }
+
         if (change.Property == InkProperty)
         {
-            if (change.OldValue is SolidColorBrush old) old.PropertyChanged -= InkChanged;
-            if (this.IsAttachedToVisualTree() && Ink is SolidColorBrush brush) brush.PropertyChanged += InkChanged;
-            if (Ink is not ISolidColorBrush) ResetText();
+            if (change.OldValue is SolidColorBrush old)
+            {
+                old.PropertyChanged -= InkChanged;
+            }
+
+            if (this.IsAttachedToVisualTree() && Ink is SolidColorBrush brush)
+            {
+                brush.PropertyChanged += InkChanged;
+            }
+
+            if (Ink is not ISolidColorBrush)
+            {
+                ResetText();
+            }
+
             SetCurrentValue(TextBlock.ForegroundProperty, Ink is ISolidColorBrush ? nativeInk : Ink);
             SyncInk();
-            if (batches.Count > 0) layer.InvalidateVisual();
+            if (batches.Count > 0)
+            {
+                layer.InvalidateVisual();
+            }
         }
         else if (change.Property == TextProperty)
         {
-            var before = prepared;
+            GlyphScene? before = prepared;
             prepared = null;
-            if (Safe && !composing && before != null && before.Text == (change.OldValue as string ?? "") &&
+            
+            if (Safe 
+                && !composing 
+                && before != null 
+                && before.Text == (change.OldValue as string ?? "") 
+                &&
                 Now - preparedAt < 1000 && (Text?.Length ?? 0) <= GlyphScene.MaxTextLength)
             {
                 previous = before;
                 expectedText = Text ?? "";
+
                 Schedule();
             }
-            else ResetText();
+            else
+            {
+                ResetText();
+            }
         }
         else if (change.Property == PreeditTextProperty || change.Property == PasswordCharProperty ||
                  change.Property == FlowDirectionProperty || change.Property == TextBlock.FontSizeProperty ||
@@ -100,9 +143,13 @@ public sealed class AnimatedTextPresenter : TextPresenter
                  change.Property == TextAlignmentProperty || change.Property == TextBlock.FontStyleProperty ||
                  change.Property == TextBlock.FontWeightProperty || change.Property == LetterSpacingProperty ||
                  change.Property == LineHeightProperty || change.Property == TextBlock.FontFeaturesProperty)
+        {
             ResetAnimations();
+        }
         else if ((change.Property == SelectionStartProperty || change.Property == SelectionEndProperty) && batches.Count > 0)
+        {
             Schedule();
+        }
     }
 
     private void InkChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -113,7 +160,11 @@ public sealed class AnimatedTextPresenter : TextPresenter
 
     private void SyncInk()
     {
-        if (Ink is not ISolidColorBrush brush) return;
+        if (Ink is not ISolidColorBrush brush)
+        {
+            return;
+        }
+
         nativeInk.Color = brush.Color;
         nativeInk.Opacity = batches.Count == 0 ? brush.Opacity : 0;
         InvalidateVisual();
@@ -121,9 +172,9 @@ public sealed class AnimatedTextPresenter : TextPresenter
 
     private void UpdateCaret()
     {
-        var current = CursorRectangle;
+        Rect current = CursorRectangle;
         double now = Now;
-        var start = caretMotion.Active(now) ? CaretPosition(now) : lastCaret.Position;
+        Point start = caretMotion.Active(now) ? CaretPosition(now) : lastCaret.Position;
         bool canMove = Safe && Editor is { AnimateCaret: true } && SelectionStart == SelectionEnd &&
             lastCaret.Height > 0 && current.Position != lastCaret.Position && !pointerNavigation;
         lastCaret = current;
@@ -150,11 +201,19 @@ public sealed class AnimatedTextPresenter : TextPresenter
 
     internal void StopCaret()
     {
-        if (caretOverride == null) return;
+        if (caretOverride == null)
+        {
+            return;
+        }
+
         caretMotion = default;
         caretOverride?.Dispose();
         caretOverride = null;
-        if (batches.Count == 0) layer.Opacity = 0;
+        if (batches.Count == 0)
+        {
+            layer.Opacity = 0;
+        }
+
         layer.InvalidateVisual();
     }
 
