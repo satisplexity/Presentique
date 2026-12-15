@@ -3,6 +3,7 @@
     <File Path=".editorconfig" />
   </Folder>
   <Project Path="Presentique.Avalonia.Demo/Presentique.Avalonia.Demo.csproj" Id="3b471afb-4d42-4c67-a3cf-039a3792fa62" />
+  <Project Path="Presentique.Avalonia.ReliefSurface/Presentique.Avalonia.ReliefSurface.csproj" Id="43649b6c-d2ed-4ecd-b875-d1233d8b4842" />
   <Project Path="Presentique.Avalonia/Presentique.Avalonia.csproj" Id="d110feab-fdf2-4568-a3cd-bb2807caa4a8" />
   <Project Path="Presentique.Demo/Presentique.Demo.csproj" />
   <Project Path="Presentique/Presentique.csproj" />
