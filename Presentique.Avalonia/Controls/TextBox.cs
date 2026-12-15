@@ -7,7 +7,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
 using Presentique.Avalonia.Animations;
-
 namespace Presentique.Avalonia.Controls;
 
 [PseudoClasses(":has-title")]
@@ -89,10 +88,18 @@ public class TextBox : global::Avalonia.Controls.TextBox
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        if (clearButton != null) clearButton.Click -= ClearClicked;
+        if (clearButton != null)
+        {
+            clearButton.Click -= ClearClicked;
+        }
+
         base.OnApplyTemplate(e);
         clearButton = e.NameScope.Find<Button>("PART_ClearButton");
-        if (clearButton != null) clearButton.Click += ClearClicked;
+        if (clearButton != null)
+        {
+            clearButton.Click += ClearClicked;
+        }
+
         presenter = e.NameScope.Find<AnimatedTextPresenter>("PART_TextPresenter");
         watermark = e.NameScope.Find<TextBlock>("Placeholder");
         watermarkLayer = e.NameScope.Find<Canvas>("WatermarkLayer");
@@ -101,7 +108,8 @@ public class TextBox : global::Avalonia.Controls.TextBox
 
     private void ClearClicked(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
     {
-        if (!IsEffectivelyEnabled || IsReadOnly || string.IsNullOrEmpty(Text)) return;
+        if (!IsEffectivelyEnabled || IsReadOnly || string.IsNullOrEmpty(Text))
+            return;
         presenter?.PrepareEdit();
         Clear();
         CaretIndex = 0;
@@ -112,7 +120,10 @@ public class TextBox : global::Avalonia.Controls.TextBox
     private void ClipFadingWatermark(object? sender, EventArgs e)
     {
         LayoutUpdated -= ClipFadingWatermark;
-        if (watermarkLayer == null || presenter == null || string.IsNullOrEmpty(Text)) return;
+        if (watermarkLayer == null || presenter == null || string.IsNullOrEmpty(Text))
+        {
+            return;
+        }
         // Exclude the occupied cells from the fading hint, including during slow demo transitions.
         var visible = new Rect(watermarkLayer.Bounds.Size);
         if (Text.Length > GlyphScene.MaxTextLength || PasswordChar != default ||
@@ -126,7 +137,10 @@ public class TextBox : global::Avalonia.Controls.TextBox
         foreach (var cell in presenter.TextLayout.HitTestTextRange(0, Text.Length))
         {
             var overlap = visible.Intersect(cell.Translate(new Vector(origin.X, origin.Y)));
-            if (overlap.Width > 0 && overlap.Height > 0) mask.Children.Add(new RectangleGeometry(overlap));
+            if (overlap.Width > 0 && overlap.Height > 0)
+            {
+                mask.Children.Add(new RectangleGeometry(overlap));
+            }
         }
         watermarkLayer.Clip = mask;
     }

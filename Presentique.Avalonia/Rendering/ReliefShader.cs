@@ -1,5 +1,4 @@
 using SkiaSharp;
-
 namespace Presentique.Avalonia.Rendering;
 
 internal static class ReliefShader
@@ -11,7 +10,7 @@ internal static class ReliefShader
 
     private static SKRuntimeEffect Compile()
     {
-        using Stream stream = 
+        using Stream stream =
             typeof(ReliefShader).Assembly.GetManifestResourceStream(ResourceName)
             ?? throw new InvalidOperationException($"Relief shader resource '{ResourceName}' was not found.");
 

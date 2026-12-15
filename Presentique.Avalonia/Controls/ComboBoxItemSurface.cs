@@ -1,9 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
-
 namespace Presentique.Avalonia.Controls;
 
-// The template animates colors on this surface. Each realized row owns its stops.
 internal sealed class ComboBoxItemSurface : ReliefSurface
 {
     public static readonly StyledProperty<Color> BaseColorProperty =

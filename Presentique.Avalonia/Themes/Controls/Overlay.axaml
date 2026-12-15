@@ -1,0 +1,81 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Presentique.Avalonia.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="SurfaceMetrics.axaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <ControlTheme
+        x:Key="{x:Type c:OverlayHost}"
+        TargetType="c:OverlayHost">
+        <Setter Property="Background" Value="Transparent"/>
+
+        <Setter Property="ClipToBounds" Value="True"/>
+
+        <Setter
+            Property="Template">
+            <ControlTemplate>
+                <Panel
+                    Background="{TemplateBinding Background}">
+                    <Border
+                        Name="PART_Client"
+                        Padding="{TemplateBinding Padding}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter
+                            Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+
+                    <Decorator Name="PART_Layer"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme
+        x:Key="{x:Type c:Overlay}"
+        TargetType="c:Overlay">
+        <Setter
+            Property="Background"
+            Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/>
+
+        <Setter
+            Property="Foreground"
+            Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+
+        <Setter Property="CornerRadius" Value="{StaticResource RaisedSurfaceCornerRadius}"/>
+
+        <Setter Property="Padding" Value="{StaticResource RaisedSurfacePadding}"/>
+
+        <Setter Property="AnimationDuration" Value="{StaticResource SurfaceTransitionDuration}"/>
+
+        <Setter
+            Property="Template">
+            <ControlTemplate>
+                <c:ReliefSurface
+                    Depth="{TemplateBinding Depth}"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    CornerSmoothing="1.5">
+                    <ContentPresenter
+                        Name="PART_ContentPresenter"
+                        Background="Transparent"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                        Padding="{TemplateBinding Padding}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </c:ReliefSurface>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

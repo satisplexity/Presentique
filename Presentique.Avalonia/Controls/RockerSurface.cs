@@ -3,7 +3,6 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Media;
 using Presentique.Avalonia.Controls;
-
 namespace Presentique.Controls;
 
 internal sealed class RockerSurface : ReliefSurface
@@ -46,7 +45,10 @@ internal sealed class RockerSurface : ReliefSurface
 
     public double IndicatorOpacity => indicatorOpacity;
 
-    public LinearGradientBrush Shade { get; } = new()
+    public LinearGradientBrush Shade
+    {
+        get;
+    } = new()
     {
         StartPoint = new RelativePoint(0, .5, RelativeUnit.Relative),
         EndPoint = new RelativePoint(1, .5, RelativeUnit.Relative),
@@ -78,7 +80,8 @@ internal sealed class RockerSurface : ReliefSurface
         // Perspective about the centre. Compensate for foreshortening at the ends
         // so the key stays inside its socket regardless of its aspect ratio.
         var half = Bounds.Width / 2;
-        if (half <= 0) return;
+        if (half <= 0)
+            return;
 
         var slope = .105 * Tilt;
         projection.Matrix = new Matrix(1 - .025 * Tilt * Tilt, 0, slope / half,

@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Media;
-
 namespace Presentique.Avalonia.Rendering;
 
 internal readonly record struct SuperellipseGeometry(Size Size, CornerRadius Radii, double Exponent)
@@ -9,18 +8,18 @@ internal readonly record struct SuperellipseGeometry(Size Size, CornerRadius Rad
 
     public static SuperellipseGeometry Create(Size size, CornerRadius corners, double smoothing)
     {
-        static double Extent(double value) 
-            => double.IsFinite(value) 
-            ? Math.Clamp(value, 0, float.MaxValue) 
+        static double Extent(double value)
+            => double.IsFinite(value)
+            ? Math.Clamp(value, 0, float.MaxValue)
             : 0;
 
-        static double Radius(double value) 
-            => double.IsFinite(value) 
-            ? Math.Max(0, value) 
+        static double Radius(double value)
+            => double.IsFinite(value)
+            ? Math.Max(0, value)
             : 0;
 
         size = new Size((float)Extent(size.Width), (float)Extent(size.Height));
-        
+
         double tl = Radius(corners.TopLeft);
         double tr = Radius(corners.TopRight);
         double br = Radius(corners.BottomRight);
@@ -33,9 +32,9 @@ internal readonly record struct SuperellipseGeometry(Size Size, CornerRadius Rad
         Limit(size.Height, tl, bl);
         Limit(size.Height, tr, br);
 
-        return new(size, 
+        return new(size,
             new CornerRadius(
-                (float)(tl * scale), 
+                (float)(tl * scale),
                 (float)(tr * scale),
                 (float)(br * scale),
                 (float)(bl * scale)),
@@ -62,20 +61,20 @@ internal readonly record struct SuperellipseGeometry(Size Size, CornerRadius Rad
         double bottom = Size.Height - y;
         double exponent = Exponent;
 
-        return 
-            x >= 0 
-            && y >= 0 
-            && right >= 0 
+        return
+            x >= 0
+            && y >= 0
+            && right >= 0
             && bottom >= 0
-            && InsideCorner(x, y, Radii.TopLeft) 
+            && InsideCorner(x, y, Radii.TopLeft)
             && InsideCorner(right, y, Radii.TopRight)
-            && InsideCorner(right, bottom, Radii.BottomRight) 
+            && InsideCorner(right, bottom, Radii.BottomRight)
             && InsideCorner(x, bottom, Radii.BottomLeft);
 
         bool InsideCorner(double dx, double dy, double radius)
         {
-            return 
-                dx >= radius 
+            return
+                dx >= radius
                 || dy >= radius
                 || Math.Pow(1 - dx / radius, exponent) + Math.Pow(1 - dy / radius, exponent) <= 1;
         }
@@ -103,7 +102,7 @@ internal readonly record struct SuperellipseGeometry(Size Size, CornerRadius Rad
         Corner(width - Radii.BottomRight, height - Radii.BottomRight, Radii.BottomRight, 1);
         Corner(Radii.BottomLeft, height - Radii.BottomLeft, Radii.BottomLeft, 2);
         Corner(Radii.TopLeft, Radii.TopLeft, Radii.TopLeft, 3);
-        
+
         path.EndFigure(true);
         return geometry;
 
@@ -136,16 +135,16 @@ internal readonly record struct SuperellipseGeometry(Size Size, CornerRadius Rad
                 double length = Math.Sqrt(nx * nx + ny * ny);
                 nx /= length;
                 ny /= length;
-                
+
                 double support = Math.Pow(Math.Pow(nx, dual) + Math.Pow(ny, dual), 1 / dual);
-                
+
                 if (level < 10 && radius * (support - nx * a.X - ny * a.Y) > Tolerance)
                 {
                     double x = (a.X + b.X) / 2;
                     double y = (a.Y + b.Y) / 2;
                     double norm = Math.Pow(Math.Pow(x, exponent) + Math.Pow(y, exponent), 1 / exponent);
                     var mid = new Point(x / norm, y / norm);
-                    
+
                     Subdivide(a, mid, level + 1);
                     Subdivide(mid, b, level + 1);
                 }

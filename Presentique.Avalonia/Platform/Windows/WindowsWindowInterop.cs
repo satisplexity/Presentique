@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Platform;
-
 namespace Presentique.Avalonia.Platform.Windows;
 
 internal static class WindowsWindowInterop
@@ -102,7 +101,10 @@ internal static class WindowsWindowInterop
         DwmSetWindowAttribute(hwnd, 3, ref disabled, sizeof(int)) == 0;
 
     [StructLayout(LayoutKind.Sequential)]
-    internal struct NativeRect { public int Left, Top, Right, Bottom; }
+    internal struct NativeRect
+    {
+        public int Left, Top, Right, Bottom;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct WindowPosition
@@ -124,7 +126,10 @@ internal static class WindowsWindowInterop
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct AnimationInfo { public int Size, MinimizeAnimations; }
+    private struct AnimationInfo
+    {
+        public int Size, MinimizeAnimations;
+    }
 
     [DllImport("shell32.dll")]
     private static extern nuint SHAppBarMessage(uint message, ref AppBarData data);

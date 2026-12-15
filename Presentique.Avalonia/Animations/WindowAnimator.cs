@@ -3,12 +3,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Media;
-using Avalonia.Platform;
-using Avalonia.Threading;
 using Presentique.Avalonia.Platform.Windows;
-using Window = Presentique.Avalonia.Controls.Window;
 using Role = Avalonia.Input.WindowDecorationsElementRole;
-
+using Window = Presentique.Avalonia.Controls.Window;
 namespace Presentique.Avalonia.Animations;
 
 internal sealed class WindowAnimator
@@ -32,13 +29,18 @@ internal sealed class WindowAnimator
     {
         this.window = window;
         if (WindowsWindowInterop.Handle(window) != 0)
+        {
             Win32Properties.AddWindowStylesCallback(window, WindowsWindowInterop.WithSystemMenu);
+        }
     }
 
     internal void Attach()
     {
         if (hwnd != 0)
+        {
             return;
+        }
+
         hwnd = WindowsWindowInterop.Handle(window);
         if (hwnd != 0)
         {
@@ -64,9 +66,14 @@ internal sealed class WindowAnimator
     internal bool Request(Role role)
     {
         if (!Allowed(role))
+        {
             return false;
+        }
+
         if (action != Role.None || finishing)
+        {
             return true;
+        }
 
         initialState = window.WindowState;
         if (hwnd == 0 || !window.IsWindowAnimationEnabled || window.WindowAnimationDuration == TimeSpan.Zero
@@ -94,7 +101,6 @@ internal sealed class WindowAnimator
         _ => false
     };
 
-    // Avalonia writes Width and Height back on native resize. Let it handle bound or auto-sized windows.
     private bool HasManagedSize() => window.SizeToContent != SizeToContent.Manual
         || BindingOperations.GetBindingExpressionBase(window, Window.WidthProperty) != null
         || BindingOperations.GetBindingExpressionBase(window, Window.HeightProperty) != null;
@@ -102,16 +108,24 @@ internal sealed class WindowAnimator
     private void QueueFrame()
     {
         if (framePending)
+        {
             return;
+        }
+
         framePending = true;
         window.RequestAnimationFrame(_ =>
         {
             framePending = false;
             if (action == Role.None)
+            {
                 return;
+            }
+
             Tick();
             if (action != Role.None)
+            {
                 QueueFrame();
+            }
         });
     }
 
@@ -123,7 +137,10 @@ internal sealed class WindowAnimator
             return;
         }
         if (clock.Elapsed < delay)
+        {
             return;
+        }
+
         if (!started)
         {
             started = true;
@@ -139,7 +156,9 @@ internal sealed class WindowAnimator
         try
         {
             if (!Draw(t) || t >= 1)
+            {
                 Finish();
+            }
         }
         finally
         {
@@ -151,20 +170,29 @@ internal sealed class WindowAnimator
     {
         if (window.Screens.ScreenFromWindow(window) is not { } screen ||
             WindowsWindowInterop.Bounds(hwnd) is not { } bounds)
+        {
             return false;
+        }
 
-        // DWM owns the entire maximize/restore transition, including off-client pixels.
         if (action == Role.MaximizeButton)
+        {
             return false;
+        }
+
         start = bounds;
         surface = window.AnimationSurface;
         if (surface == null || surface.OpacityMask != null ||
             window.ActualTransparencyLevel != WindowTransparencyLevel.Transparent)
+        {
             return false;
+        }
 
         restoreDwm = WindowsWindowInterop.SetTransitions(hwnd, 1);
         if (!restoreDwm)
+        {
             return false;
+        }
+
         fadeMask = new SolidColorBrush(Colors.White);
         opacityLease = surface.SetValue(Visual.OpacityMaskProperty, fadeMask, BindingPriority.Animation);
         originalTransform = surface.RenderTransform?.Value ?? Matrix.Identity;
@@ -182,7 +210,7 @@ internal sealed class WindowAnimator
         bool closing = action == Role.CloseButton;
         double movement = Math.Pow(closing ? Math.Max(0, (t - 0.3) / 0.7) : t, 3);
         double scale = closing ? 1 - 0.05 * Math.Pow(Math.Min(1, t / 0.3), 3) : 1 - 0.9 * movement;
-        var bounds = Interpolate(movement);
+        PixelRect bounds = Interpolate(movement);
         var matrix = Matrix.CreateScale(scale, scale);
         matrix *= Matrix.CreateTranslation((bounds.X - start.X) / window.RenderScaling,
             (bounds.Y - start.Y) / window.RenderScaling);
@@ -222,18 +250,22 @@ internal sealed class WindowAnimator
     {
         var role = action;
         if (role == Role.None)
+        {
             return;
+        }
+
         action = Role.None;
         finishing = true;
 
         clock.Reset();
         started = false;
-        var handle = hwnd;
+        nint handle = hwnd;
         try
         {
             if (commit && Allowed(role))
+            {
                 Commit(role);
-
+            }
         }
         finally
         {
@@ -244,7 +276,10 @@ internal sealed class WindowAnimator
             transform = null;
             surface = null;
             if (restoreDwm && hwnd != 0)
+            {
                 WindowsWindowInterop.SetTransitions(handle, 0);
+            }
+
             restoreDwm = false;
             finishing = false;
         }
@@ -255,11 +290,18 @@ internal sealed class WindowAnimator
     private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (action == Role.None || internalChange)
+        {
             return;
+        }
+
         if (e.Property == Window.IsWindowAnimationEnabledProperty && !window.IsWindowAnimationEnabled)
+        {
             Finish();
+        }
         else if (e.Property == Window.WindowStateProperty || !window.IsVisible || !Allowed(action))
+        {
             Cancel();
+        }
     }
 
     private nint ObserveNativeInput(nint handle, uint message, nint wParam, nint lParam, ref bool handled)
@@ -270,7 +312,10 @@ internal sealed class WindowAnimator
             (message is systemCommand or enterSizeMove or displayChange or dpiChanged or settingChange ||
              message == nonClientLeftDown && (wParam == 2 || (wParam >= 10 && wParam <= 17)) ||
              message == positionChanging && WindowsWindowInterop.ChangingBounds(handle, lParam)))
+        {
             Cancel();
+        }
+
         return 0;
     }
 }

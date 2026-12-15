@@ -6,7 +6,6 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Presentique.Avalonia.Animations;
-
 namespace Presentique.Avalonia.Controls;
 
 public sealed class AnimatedTextPresenter : TextPresenter
@@ -14,9 +13,9 @@ public sealed class AnimatedTextPresenter : TextPresenter
     public static readonly StyledProperty<IBrush?> InkProperty =
         AvaloniaProperty.Register<AnimatedTextPresenter, IBrush?>(nameof(Ink));
     public IBrush? Ink
-    { 
-        get => GetValue(InkProperty); 
-        set => SetValue(InkProperty, value); 
+    {
+        get => GetValue(InkProperty);
+        set => SetValue(InkProperty, value);
     }
 
     private readonly SolidColorBrush nativeInk = new();
@@ -119,11 +118,11 @@ public sealed class AnimatedTextPresenter : TextPresenter
         {
             GlyphScene? before = prepared;
             prepared = null;
-            
-            if (Safe 
-                && !composing 
-                && before != null 
-                && before.Text == (change.OldValue as string ?? "") 
+
+            if (Safe
+                && !composing
+                && before != null
+                && before.Text == (change.OldValue as string ?? "")
                 &&
                 Now - preparedAt < 1000 && (Text?.Length ?? 0) <= GlyphScene.MaxTextLength)
             {
@@ -178,10 +177,18 @@ public sealed class AnimatedTextPresenter : TextPresenter
         bool canMove = Safe && Editor is { AnimateCaret: true } && SelectionStart == SelectionEnd &&
             lastCaret.Height > 0 && current.Position != lastCaret.Position && !pointerNavigation;
         lastCaret = current;
-        if (!canMove) { StopCaret(); return; }
+        if (!canMove)
+        {
+            StopCaret();
+            return;
+        }
         caretFrom = start;
         caretMotion = new(now, Editor!.CaretAnimationDuration.TotalMilliseconds);
-        if (!caretMotion.Active(now)) { StopCaret(); return; }
+        if (!caretMotion.Active(now))
+        {
+            StopCaret();
+            return;
+        }
         caretOverride ??= SetValue(CaretBrushProperty, Brushes.Transparent, global::Avalonia.Data.BindingPriority.Animation);
         layer.Opacity = 1;
         Schedule();
@@ -219,7 +226,8 @@ public sealed class AnimatedTextPresenter : TextPresenter
 
     private void Schedule()
     {
-        if (framePending || frameCallback == null || TopLevel.GetTopLevel(this) is not { } root) return;
+        if (framePending || frameCallback == null || TopLevel.GetTopLevel(this) is not { } root)
+            return;
         framePending = true;
         root.RequestAnimationFrame(frameCallback);
     }
@@ -238,18 +246,22 @@ public sealed class AnimatedTextPresenter : TextPresenter
             var text = Text ?? "";
             ApplyPending(GlyphScene.Capture(TextLayout, text), now);
         }
-        if (!caretMotion.Active(now) && caretOverride != null) StopCaret();
+        if (!caretMotion.Active(now) && caretOverride != null)
+            StopCaret();
         if (batches.Count > 0 && !batches.Exists(b => b.Motion.Entry.Active(now) ||
-            b.Motion.Move.Active(now) || b.Exit.Active(now))) ClearText();
+            b.Motion.Move.Active(now) || b.Exit.Active(now)))
+            ClearText();
         layer.InvalidateVisual();
-        if (batches.Count > 0 || caretOverride != null) Schedule();
+        if (batches.Count > 0 || caretOverride != null)
+            Schedule();
     }
 
     private void ApplyPending(GlyphScene? after, double now)
     {
         if (previous is { } before && after != null && after.Text == expectedText && TextLayout.Height <= Bounds.Height + 1)
             Build(before, after, now);
-        else ClearText();
+        else
+            ClearText();
         previous = null;
         expectedText = null;
     }
@@ -266,20 +278,33 @@ public sealed class AnimatedTextPresenter : TextPresenter
                 prior.End - prior.Start == c.End - c.Start)
             {
                 effects.TryGetValue(old, out effect);
-                if (prior.Baseline.Y != c.Baseline.Y) effect = effect with { Move = default };
+                if (prior.Baseline.Y != c.Baseline.Y)
+                    effect = effect with
+                    {
+                        Move = default
+                    };
                 else if (prior.Baseline.X != c.Baseline.X)
                 {
                     var offset = prior.Baseline - c.Baseline + effect.Offset * (1 - EaseOut.Ease(effect.Move.Progress(now)));
-                    effect = effect with { Move = new(now, 100), Offset = offset };
+                    effect = effect with
+                    {
+                        Move = new(now, 100),
+                        Offset = offset
+                    };
                 }
             }
             else if (c.Start >= edit.Start && c.End <= edit.Start + edit.Added)
                 effect = new(new(preparedAt, Editor!.TextAnimationDuration.TotalMilliseconds), default, default);
-            if (effect.Entry.Active(now) || effect.Move.Active(now)) next[c.Start] = effect;
+            if (effect.Entry.Active(now) || effect.Move.Active(now))
+                next[c.Start] = effect;
         }
 
         // Bound both the per-frame draw count and the cost of large pastes.
-        if (next.Count > 64) { ClearText(); return; }
+        if (next.Count > 64)
+        {
+            ClearText();
+            return;
+        }
         DisposeBatches();
         effects = next;
         for (int i = 0; i < after.Clusters.Count;)
@@ -299,7 +324,8 @@ public sealed class AnimatedTextPresenter : TextPresenter
             foreach (var c in before.Clusters)
             {
                 if (c.Start < edit.Start || c.End > edit.Start + edit.Removed ||
-                    after.Clusters.Exists(other => CoversInk(other.Cell, c.Cell))) continue;
+                    after.Clusters.Exists(other => CoversInk(other.Cell, c.Cell)))
+                    continue;
                 batches.Add(new(GlyphScene.Slice(c, c, before.Text), c.Cell, default, new(now, 80)));
             }
         }
@@ -315,7 +341,8 @@ public sealed class AnimatedTextPresenter : TextPresenter
 
     private void Draw(DrawingContext dc)
     {
-        if (!Safe || SelectionStart != SelectionEnd || Editor is not { } editor) return;
+        if (!Safe || SelectionStart != SelectionEnd || Editor is not { } editor)
+            return;
         double now = Now;
         foreach (var b in batches)
         {
@@ -325,10 +352,14 @@ public sealed class AnimatedTextPresenter : TextPresenter
             var mode = editor.TextAnimation;
             double opacity = mode is TextAnimationType.Fade or TextAnimationType.Blur or TextAnimationType.FadeRise
                 ? Math.Clamp(1 - remaining, 0, 1) : 1;
-            if (b.Exit.Duration > 0) opacity *= 1 - EaseOut.Ease(b.Exit.Progress(now));
-            if (mode == TextAnimationType.Rise) offset += new Vector(0, 3 * remaining);
-            if (mode == TextAnimationType.FadeRise) offset += new Vector(0, 2 * remaining);
-            if (mode == TextAnimationType.Slide) offset += new Vector(-3 * remaining, 0);
+            if (b.Exit.Duration > 0)
+                opacity *= 1 - EaseOut.Ease(b.Exit.Progress(now));
+            if (mode == TextAnimationType.Rise)
+                offset += new Vector(0, 3 * remaining);
+            if (mode == TextAnimationType.FadeRise)
+                offset += new Vector(0, 2 * remaining);
+            if (mode == TextAnimationType.Slide)
+                offset += new Vector(-3 * remaining, 0);
             var transform = Matrix.CreateTranslation(offset);
             if (mode == TextAnimationType.Scale && remaining != 0)
             {
@@ -344,7 +375,8 @@ public sealed class AnimatedTextPresenter : TextPresenter
                 using var soften = dc.PushEffect(blur, b.Bounds.Inflate(4));
                 dc.DrawGlyphRun(Ink, b.Glyphs);
             }
-            else dc.DrawGlyphRun(Ink, b.Glyphs);
+            else
+                dc.DrawGlyphRun(Ink, b.Glyphs);
         }
         if (caretOverride != null)
         {
@@ -357,16 +389,19 @@ public sealed class AnimatedTextPresenter : TextPresenter
 
     private void DisposeBatches()
     {
-        foreach (var b in batches) b.Glyphs.Dispose();
+        foreach (var b in batches)
+            b.Glyphs.Dispose();
         batches.Clear();
     }
 
     private void ClearText()
     {
-        if (batches.Count == 0 && effects.Count == 0) return;
+        if (batches.Count == 0 && effects.Count == 0)
+            return;
         DisposeBatches();
         effects.Clear();
-        if (caretOverride == null) layer.Opacity = 0;
+        if (caretOverride == null)
+            layer.Opacity = 0;
         SyncInk();
         layer.InvalidateVisual();
     }
@@ -409,7 +444,8 @@ public sealed class AnimatedTextPresenter : TextPresenter
         ResetAnimations();
         frameCallback = null;
         framePending = false;
-        if (Ink is SolidColorBrush brush) brush.PropertyChanged -= InkChanged;
+        if (Ink is SolidColorBrush brush)
+            brush.PropertyChanged -= InkChanged;
         lastCaret = default;
         base.OnDetachedFromVisualTree(e);
     }

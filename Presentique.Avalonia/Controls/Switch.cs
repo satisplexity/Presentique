@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
-
 namespace Presentique.Controls;
 
 /// <summary>A horizontal, two-position rocker with a recessed frame and an illuminated indicator.</summary>

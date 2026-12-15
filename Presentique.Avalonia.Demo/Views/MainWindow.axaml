@@ -1,66 +1,89 @@
-<controls:Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:views="using:Presentique.Avalonia.Demo.Views"
-        xmlns:vm="using:Presentique.Avalonia.Demo.ViewModels"
-        xmlns:controls="using:Presentique.Avalonia.Controls"
-        x:Class="Presentique.Avalonia.Demo.Views.MainWindow"
-        x:DataType="vm:MainViewModel"
-        Title="Presentique.Avalonia.Demo">
-    <Design.DataContext><vm:MainViewModel /></Design.DataContext>
-    
-   <Grid ColumnDefinitions="auto, *"
-        Margin="10">
-       
-       <StackPanel
-           Spacing="5">
-           
-           <controls:NavigationButton
-               Content="Buttons"/>
-
-           <controls:NavigationButton
-               Content="Rollers"/>
-
-           <controls:NavigationButton
-               Content="Sliders"/>
-
-           <controls:NavigationButton
-               Content="Long text button"/>
-
-       </StackPanel>
-
-       <ScrollViewer Grid.Column="1" Margin="20,0">
-           <StackPanel Spacing="12" MaxWidth="520">
-               <Button Content="Switch light / dark theme" Click="ToggleTheme"/>
-               <Button Content="Change accent color" Click="ChangeAccent"/>
-               <controls:ComboBox ItemsSource="{Binding Formats}"/>
-               <controls:ComboBox Title="Slide format" ItemsSource="{Binding Formats}" SelectedIndex="1"/>
-               <controls:ComboBox PlaceholderText="Choose an export format" ItemsSource="{Binding Formats}"/>
-               <controls:ComboBox Title="Slide number" ItemsSource="{Binding SlideNumbers}" MaxDropDownHeight="200" SelectedIndex="0"/>
-               <controls:ComboBox Title="Slide layout" ItemsSource="{Binding Layouts}" SelectedIndex="0">
-                   <controls:ComboBox.ItemTemplate>
-                       <DataTemplate x:DataType="vm:SlideLayout">
-                           <StackPanel Orientation="Horizontal" Spacing="8">
-                               <PathIcon Width="16" Height="16" Data="{Binding Icon}"/>
-                               <TextBlock Text="{Binding Name}"/>
-                           </StackPanel>
-                       </DataTemplate>
-                   </controls:ComboBox.ItemTemplate>
-               </controls:ComboBox>
-               <controls:ComboBox Title="Locked format" ItemsSource="{Binding Formats}" SelectedIndex="2" IsEnabled="False"/>
-               <controls:TextBox Title="Name" PlaceholderText="Enter your name"/>
-               <controls:TextBox PlaceholderText="Untitled field"/>
-               <controls:TextBox Title="Project" Text="Presentique"/>
-               <controls:TextBox Title="Reference" Text="PQ-1024" IsReadOnly="True"/>
-               <controls:TextBox Title="Unavailable" Text="Disabled" IsEnabled="False"/>
-               <controls:TextBox Title="Password" PasswordChar="●" Width="240" HorizontalAlignment="Left"/>
-               <controls:TextBox Title="Notes" Height="140" AcceptsReturn="True" AcceptsTab="True"
-                                 TextWrapping="Wrap" VerticalContentAlignment="Top"
-                                 PlaceholderText="Write a few lines"/>
-               <views:TextBoxAnimations/>
-               <views:ScrollBarDemo/>
-               <views:SwitchDemo/>
-           </StackPanel>
-       </ScrollViewer>
-   </Grid>
-
-</controls:Window>
+<p:Window xmlns="https://github.com/avaloniaui"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:p="using:Presentique.Avalonia.Controls"
+          x:Class="Presentique.Avalonia.Demo.Views.MainWindow"
+          Width="1320" Height="870" MinWidth="700" MinHeight="540"
+          FontSize="14" Title="Presentique    /    Control gallery">
+    <p:Window.Overlays>
+        <p:Overlay x:Name="WindowPanel" IsModal="True" CloseOnOutsideClick="True"
+                   Animation="FadeSlide" Margin="14" Backdrop="#68000000">
+            <StackPanel Spacing="16" MinWidth="220">
+                <TextBlock Name="PanelTitle" FontSize="20" FontWeight="SemiBold"/>
+                <p:TextBox Title="Workspace" Text="Presentique"/>
+                <p:HorizontalRoller Title="Zoom" Minimum="50" Maximum="150" Value="100" Step="5"/>
+                <p:Button Content="Done" Click="ClosePanel"/>
+            </StackPanel>
+        </p:Overlay>
+    </p:Window.Overlays>
+    <p:Window.Styles>
+        <Style Selector="p|Button, p|NavigationButton, p|HorizontalRoller">
+            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+        </Style>
+        <Style Selector="p|Button:pointerover, p|NavigationButton:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+        </Style>
+        <Style Selector="p|NavigationButton.menu:checked">
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
+        <Style Selector="p|NavigationButton.menu">
+            <Setter Property="Padding" Value="13,9"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+    </p:Window.Styles>
+    <Grid ColumnDefinitions="232,*" Margin="16" ColumnSpacing="20">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+            <p:TextBox Name="Search" PlaceholderText="Find a control"/>
+            <ScrollViewer Grid.Row="1">
+                <StackPanel Name="Menu" Spacing="7" Margin="5,0,6,6"/>
+            </ScrollViewer>
+            <StackPanel Grid.Row="2" Spacing="8">
+                <p:ComboBox Name="ThemeChoice" Title="Theme"/>
+                <p:ComboBox Name="AccentChoice" Title="Accent"/>
+                <DockPanel>
+                    <TextBlock Text="Font size" VerticalAlignment="Center"/>
+                    <NumericUpDown Minimum="11" Maximum="20" Increment="1" Width="104"
+                                   HorizontalAlignment="Right" Value="{Binding $parent[p:Window].FontSize, Mode=TwoWay}"/>
+                </DockPanel>
+            </StackPanel>
+        </Grid>
+        <ScrollViewer Name="Workspace" Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <Grid ColumnDefinitions="*,326" ColumnSpacing="20" MinWidth="744" Width="{Binding #Workspace.Bounds.Width}">
+                <ScrollViewer Name="PageScroll">
+                    <StackPanel Spacing="16" Margin="6,8,12,16">
+                        <TextBlock Name="Heading" FontSize="30" FontWeight="SemiBold"/>
+                        <TextBlock Name="Summary" TextWrapping="Wrap" Opacity=".82"/>
+                        <p:ReliefSurface Depth="-3" CornerRadius="20" ClipContent="True"
+                                         Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+                            <Grid Name="Stage" Height="356" ClipToBounds="True"/>
+                        </p:ReliefSurface>
+                        <TextBlock Name="StateTitle" Classes="section" Text="Visual states"/>
+                        <StackPanel Name="Examples" Spacing="12"/>
+                        <DockPanel>
+                            <p:Button DockPanel.Dock="Right" Content="Clear" Padding="12,5" Click="ClearLog"/>
+                            <TextBlock Classes="section" Text="Event log" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock Name="Log" FontSize="13" TextWrapping="Wrap" Opacity=".82"/>
+                    </StackPanel>
+                </ScrollViewer>
+                <p:ReliefSurface Grid.Column="1" Depth="3" Padding="15" CornerRadius="20"
+                                 Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                        <DockPanel>
+                            <p:Button DockPanel.Dock="Right" Content="Reset all" Padding="12,7" Click="ResetPage"/>
+                            <TextBlock Classes="section" Text="Properties" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ScrollViewer Name="InspectorScroll" Grid.Row="1">
+                            <StackPanel Name="Fields" Spacing="10" Margin="3,0,12,8"/>
+                        </ScrollViewer>
+                    </Grid>
+                </p:ReliefSurface>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</p:Window>

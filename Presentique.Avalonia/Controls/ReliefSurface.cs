@@ -1,9 +1,8 @@
-using Presentique.Avalonia.Rendering;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Metadata;
-using Avalonia;
-
+using Presentique.Avalonia.Rendering;
 namespace Presentique.Avalonia.Controls;
 
 public class ReliefSurface : Control
@@ -54,60 +53,60 @@ public class ReliefSurface : Control
 
     public static readonly StyledProperty<IBrush?> BackgroundProperty =
         Border.BackgroundProperty.AddOwner<ReliefSurface>();
-    
+
     public IBrush? Background
-    { 
-        get => GetValue(BackgroundProperty); 
-        set => SetValue(BackgroundProperty, value); 
+    {
+        get => GetValue(BackgroundProperty);
+        set => SetValue(BackgroundProperty, value);
     }
 
     public static readonly StyledProperty<CornerRadius> CornerRadiusProperty =
         Border.CornerRadiusProperty.AddOwner<ReliefSurface>();
-    
-    public CornerRadius CornerRadius 
-    { 
+
+    public CornerRadius CornerRadius
+    {
         get => GetValue(CornerRadiusProperty);
         set => SetValue(CornerRadiusProperty, value);
     }
 
     public static readonly StyledProperty<double> CornerSmoothingProperty =
         AvaloniaProperty.Register<ReliefSurface, double>
-        (nameof(CornerSmoothing),2, validate: v => double.IsFinite(v) && v >= 0 && v <= 10);
-    
+        (nameof(CornerSmoothing), 2, validate: v => double.IsFinite(v) && v >= 0 && v <= 10);
+
     public double CornerSmoothing
-    { 
-        get => GetValue(CornerSmoothingProperty); 
+    {
+        get => GetValue(CornerSmoothingProperty);
         set => SetValue(CornerSmoothingProperty, value);
     }
 
     public static readonly StyledProperty<double> DepthProperty =
         AvaloniaProperty.Register<ReliefSurface, double>
         (nameof(Depth), 1, validate: double.IsFinite);
-    
-    public double Depth 
-    { 
-        get => GetValue(DepthProperty); 
-        set => SetValue(DepthProperty, value); 
+
+    public double Depth
+    {
+        get => GetValue(DepthProperty);
+        set => SetValue(DepthProperty, value);
     }
 
     public static readonly StyledProperty<double> LightStrengthProperty =
         AvaloniaProperty.Register<ReliefSurface, double>
         (nameof(LightStrength), 1, validate: v => double.IsFinite(v) && v >= 0);
-    
-    public double LightStrength 
+
+    public double LightStrength
     {
-        get => GetValue(LightStrengthProperty); 
-        set => SetValue(LightStrengthProperty, value); 
+        get => GetValue(LightStrengthProperty);
+        set => SetValue(LightStrengthProperty, value);
     }
 
     public static readonly StyledProperty<double> LightAngleProperty =
         AvaloniaProperty.Register<ReliefSurface, double>
         (nameof(LightAngle), 45, validate: double.IsFinite);
-    
-    public double LightAngle 
+
+    public double LightAngle
     {
-        get => GetValue(LightAngleProperty); 
-        set => SetValue(LightAngleProperty, value); 
+        get => GetValue(LightAngleProperty);
+        set => SetValue(LightAngleProperty, value);
     }
 
     public static readonly StyledProperty<Color> GlowColorProperty =
@@ -141,8 +140,8 @@ public class ReliefSurface : Control
     static ReliefSurface()
     {
         AffectsRender<ReliefSurface>(
-            BackgroundProperty, 
-            CornerRadiusProperty, 
+            BackgroundProperty,
+            CornerRadiusProperty,
             CornerSmoothingProperty,
             ReliefPlacementProperty, GlowColorProperty, GlowOpacityProperty, GlowPositionProperty);
 
@@ -263,14 +262,14 @@ public class ReliefSurface : Control
         {
             return;
         }
-            
+
         context.Custom(new ReliefDrawOperation(
             new Rect(Bounds.Size),
             Background.ToImmutable(),
             CornerRadius,
-            CornerSmoothing, 
+            CornerSmoothing,
             foreground is null ? Depth : 0,
-            LightStrength, 
+            LightStrength,
             LightAngle, GlowColor, GlowOpacity, GlowPosition));
     }
 

@@ -1,7 +1,6 @@
+using Avalonia;
 using Avalonia.Media;
 using SkiaSharp;
-using Avalonia;
-
 namespace Presentique.Avalonia.Rendering;
 
 internal static class ReliefBrushConverter
@@ -45,15 +44,15 @@ internal static class ReliefBrushConverter
 
     private static SKShader CreateLinearGradient(
         ILinearGradientBrush brush,
-        Size size, 
-        SKColor[] colors, 
+        Size size,
+        SKColor[] colors,
         float[] offsets,
         SKShaderTileMode tileMode)
     {
         SKPoint start = ToSkiaPoint(brush.StartPoint.ToPixels(size));
         SKPoint end = ToSkiaPoint(brush.EndPoint.ToPixels(size));
-        
-        SKShader shader = 
+
+        SKShader shader =
             start == end
             ? SKShader.CreateColor(colors[^1])
             : SKShader.CreateLinearGradient(start, end, colors, offsets, tileMode);
@@ -70,7 +69,7 @@ internal static class ReliefBrushConverter
     {
         Point center = brush.Center.ToPixels(size);
         Point origin = brush.GradientOrigin.ToPixels(size);
-        
+
         float radiusX = ToPixels(brush.RadiusX, size.Width);
         float radiusY = ToPixels(brush.RadiusY, size.Height);
 
@@ -111,7 +110,7 @@ internal static class ReliefBrushConverter
     private static SKShader ApplyTransform(SKShader shader, IBrush brush, Size size, SKMatrix geometryMatrix)
     {
         SKMatrix localMatrix = geometryMatrix;
-        
+
         if (brush.Transform is { } transform)
         {
             Point pivot = brush.TransformOrigin.ToPixels(size);

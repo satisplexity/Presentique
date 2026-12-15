@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Window = Presentique.Avalonia.Controls.Window;
-
 namespace Presentique.Avalonia.Platform.Windows;
 
 internal sealed class WindowsWindowChrome : IDisposable

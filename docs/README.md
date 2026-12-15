@@ -4,7 +4,14 @@
 
 # Presentique
 
-**Presentique** is a WPF UI control library for building customizable Windows desktop applications with C# and .NET 10.
+**Presentique** provides UI controls for Avalonia and WPF with C# and .NET 10.
+
+## Avalonia
+
+See [OverlayHost, Overlay and the interactive gallery](overlays.md) for setup, API defaults,
+focus and dismissal rules, AXAML, C# and test commands.
+
+## WPF
 
 The library currently provides a custom window with integrated window controls and a reusable circular icon button. Controls use WPF dependency properties and default styles, so they can be configured directly in XAML.
 

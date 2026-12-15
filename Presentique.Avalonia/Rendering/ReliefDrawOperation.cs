@@ -1,10 +1,9 @@
-using Avalonia.Rendering.SceneGraph;
+using Avalonia;
 using Avalonia.Media;
+using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using Presentique.Avalonia.Controls;
 using SkiaSharp;
-using Avalonia;
-
 namespace Presentique.Avalonia.Rendering;
 
 internal sealed class ReliefDrawOperation(
@@ -32,7 +31,9 @@ internal sealed class ReliefDrawOperation(
     private double GlowOpacity { get; } = glowOpacity;
     private SelectionGlowPosition GlowPosition { get; } = glowPosition;
 
-    public void Dispose() { }
+    public void Dispose()
+    {
+    }
 
     public bool HitTest(Point p) => Background is not null && Shape.Contains(p);
 

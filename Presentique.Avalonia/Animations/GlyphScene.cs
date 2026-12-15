@@ -1,8 +1,7 @@
-using Avalonia.Media.TextFormatting;
 using System.Globalization;
-using Avalonia.Media;
 using Avalonia;
-
+using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 namespace Presentique.Avalonia.Animations;
 
 internal sealed class GlyphScene
@@ -14,7 +13,7 @@ internal sealed class GlyphScene
         GlyphTypeface Face,
         double Size,
         GlyphInfo[] Glyphs);
-    
+
     internal readonly record struct Cluster(
         int Start,
         int End,
@@ -26,7 +25,11 @@ internal sealed class GlyphScene
 
     internal List<Cluster> Clusters { get; } = [];
     internal Dictionary<int, Cluster> ByStart { get; } = [];
-    internal string Text { get; }
+    internal string Text
+    {
+        get;
+    }
+
     private GlyphScene(string text)
     {
         Text = text;
@@ -40,72 +43,72 @@ internal sealed class GlyphScene
         }
 
         var scene = new GlyphScene(text);
-        
+
         if (text.Length == 0)
         {
             return scene;
         }
 
         int[] graphemes = StringInfo.ParseCombiningCharacters(text);
-        
+
         if (graphemes.Length > MaxClusters)
         {
             return null;
         }
 
         double top = 0;
-        
+
         foreach (TextLine line in layout.TextLines)
         {
             double x = line.Start;
             int index = line.FirstTextSourceIndex;
-            
+
             foreach (TextRun item in line.TextRuns)
             {
                 if (item is ShapedTextRun shaped)
                 {
                     GlyphRun glyphs = shaped.GlyphRun;
-                    
+
                     if (!glyphs.IsLeftToRight || glyphs.BiDiLevel != 0)
                     {
                         return null;
                     }
 
                     GlyphInfo[] info = glyphs.GlyphInfos.ToArray();
-                    
+
                     var run = new Run(glyphs.GlyphTypeface, glyphs.FontRenderingEmSize, info);
-                    
+
                     for (int first = 0; first < info.Length;)
                     {
                         int start = index + info[first].GlyphCluster - info[0].GlyphCluster;
                         int next = first;
-                        
+
                         double advance = 0;
-                        
+
                         do
                         {
                             advance += info[next++].GlyphAdvance;
                         }
                         while (next < info.Length && info[next].GlyphCluster == info[first].GlyphCluster);
 
-                        int end = next == info.Length 
+                        int end = next == info.Length
                             ? index + shaped.Length
                             : index + info[next].GlyphCluster - info[0].GlyphCluster;
 
                         if (end > text.Length
-                            || end <= start 
+                            || end <= start
                             || Array.BinarySearch(graphemes, start) < 0
                             || (end < text.Length && Array.BinarySearch(graphemes, end) < 0))
                         {
                             return null;
                         }
 
-                        var cluster = 
+                        var cluster =
                             new Cluster(
-                                start, 
+                                start,
                                 end,
-                                run, 
-                                first, 
+                                run,
+                                first,
                                 next - first,
                                 glyphs.BaselineOrigin + new Point(x, top + line.Baseline - shaped.Baseline),
                                 new Rect(x, top, advance, line.Height));
@@ -135,13 +138,13 @@ internal sealed class GlyphScene
     {
         Run run = first.Run;
         int count = last.First + last.Count - first.First;
-        
+
         return
             new GlyphRun(
-                run.Face, 
-                run.Size, 
+                run.Face,
+                run.Size,
                 text.AsMemory(first.Start, last.End - first.Start),
-                new ArraySegment<GlyphInfo>(run.Glyphs, first.First, count), 
+                new ArraySegment<GlyphInfo>(run.Glyphs, first.First, count),
                 first.Baseline);
     }
 }

@@ -1,89 +1,157 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="using:Presentique.Avalonia.Controls">
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Presentique.Avalonia.Controls">
     <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="SurfaceMetrics.axaml"/>
     </ResourceDictionary.MergedDictionaries>
 
     <x:Double x:Key="TextBoxInsetDepth">-2</x:Double>
+
     <x:Double x:Key="TextBoxFocusedInsetDepth">-4</x:Double>
 
-    <ControlTheme x:Key="{x:Type controls:TextBox}" TargetType="controls:TextBox"
-                  BasedOn="{StaticResource {x:Type TextBox}}">
-        <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/>
+    <ControlTheme
+        x:Key="{x:Type controls:TextBox}"
+        TargetType="controls:TextBox"
+        BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter
+            Property="Background"
+            Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/>
+
         <Setter Property="CornerRadius" Value="{DynamicResource RaisedSurfaceCornerRadius}"/>
+
         <Setter Property="Padding" Value="{DynamicResource RaisedSurfacePadding}"/>
+
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Transitions">
+
+        <Setter
+            Property="Transitions">
             <Transitions>
-                <BrushTransition Property="Foreground" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+                <BrushTransition
+                    Property="Foreground"
+                    Duration="{StaticResource SurfaceTransitionDuration}"
+                    Easing="{StaticResource SurfaceHoverEasing}"/>
             </Transitions>
         </Setter>
-        <Setter Property="Template">
+
+        <Setter
+            Property="Template">
             <ControlTemplate>
                 <DataValidationErrors>
-                    <Panel Background="Transparent">
-                        <controls:ReliefSurface x:Name="OuterSurface" Background="{TemplateBinding Background}"
-                                                CornerRadius="{TemplateBinding CornerRadius}" CornerSmoothing="1.5"
-                                                LightAngle="0" Padding="{TemplateBinding Padding}">
-                            <Grid RowDefinitions="Auto,*">
-                                <TextBlock Name="TitleLabel" Text="{TemplateBinding Title}" TextAlignment="Left"
-                                           Margin="{DynamicResource TextBoxTopHeaderMargin}" IsHitTestVisible="False"/>
-                                <controls:ReliefSurface Name="InnerSurface" Grid.Row="1" Background="{TemplateBinding Background}"
-                                                        CornerRadius="{TemplateBinding CornerRadius}" CornerSmoothing="1.5"
-                                                        LightAngle="0" Padding="{DynamicResource TextControlThemePadding}">
-                                    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                                            CornerRadius="{TemplateBinding CornerRadius}">
+                    <Panel
+                        Background="Transparent">
+                        <controls:ReliefSurface
+                            x:Name="OuterSurface"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            CornerSmoothing="1.5"
+                            LightAngle="0"
+                            Padding="{TemplateBinding Padding}">
+                            <Grid
+                                RowDefinitions="Auto,*">
+                                <TextBlock
+                                    Name="TitleLabel"
+                                    Text="{TemplateBinding Title}"
+                                    TextAlignment="Left"
+                                    Margin="{DynamicResource TextBoxTopHeaderMargin}"
+                                    IsHitTestVisible="False"/>
+
+                                <controls:ReliefSurface
+                                    Name="InnerSurface"
+                                    Grid.Row="1"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    CornerSmoothing="1.5"
+                                    LightAngle="0"
+                                    Padding="{DynamicResource TextControlThemePadding}">
+                                    <Border
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="{TemplateBinding CornerRadius}">
                                         <DockPanel>
-                                            <ContentPresenter DockPanel.Dock="Left" Content="{TemplateBinding InnerLeftContent}"
-                                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
-                                            <Panel Name="ClearSlot" DockPanel.Dock="Right" VerticalAlignment="Center"
-                                                   Height="{TemplateBinding FontSize}" Width="{TemplateBinding FontSize}"
-                                                   Margin="4,0,0,0">
-                                                <controls:Button Height="{TemplateBinding FontSize}" VerticalAlignment="Center" Name="PART_ClearButton" Focusable="False" IsTabStop="False"
-                                                                 UseSquareShape="True" CornerRadius="{DynamicResource ControlCornerRadius}"
-                                                                 AutomationProperties.Name="Clear text"
-                                                                 Icon="{DynamicResource TextBoxClearButtonData}"/>
+                                            <ContentPresenter
+                                                DockPanel.Dock="Left"
+                                                Content="{TemplateBinding InnerLeftContent}"
+                                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+
+                                            <Panel
+                                                Name="ClearSlot"
+                                                DockPanel.Dock="Right"
+                                                VerticalAlignment="Center"
+                                                Height="{TemplateBinding FontSize}"
+                                                Width="{TemplateBinding FontSize}"
+                                                Margin="4,0,0,0">
+                                                <controls:Button
+                                                    Height="{TemplateBinding FontSize}"
+                                                    VerticalAlignment="Center"
+                                                    Name="PART_ClearButton"
+                                                    Focusable="False"
+                                                    IsTabStop="False"
+                                                    UseSquareShape="True"
+                                                    CornerRadius="{DynamicResource ControlCornerRadius}"
+                                                    AutomationProperties.Name="Clear text"
+                                                    Icon="{DynamicResource TextBoxClearButtonData}"/>
                                             </Panel>
-                                            <ContentPresenter DockPanel.Dock="Right" Content="{TemplateBinding InnerRightContent}"
-                                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
-                                            <TextBlock DockPanel.Dock="Top" Name="PART_FloatingPlaceholder" IsVisible="False"
-                                                       Text="{TemplateBinding PlaceholderText}" Foreground="{TemplateBinding PlaceholderForeground}"/>
-                                            <ScrollViewer Name="PART_ScrollViewer" Cursor="IBeam"
-                                                          HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
-                                                          VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
-                                                          AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
-                                                          IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
-                                                          BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
+
+                                            <ContentPresenter
+                                                DockPanel.Dock="Right"
+                                                Content="{TemplateBinding InnerRightContent}"
+                                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+
+                                            <TextBlock
+                                                DockPanel.Dock="Top"
+                                                Name="PART_FloatingPlaceholder"
+                                                IsVisible="False"
+                                                Text="{TemplateBinding PlaceholderText}"
+                                                Foreground="{TemplateBinding PlaceholderForeground}"/>
+
+                                            <ScrollViewer
+                                                Name="PART_ScrollViewer"
+                                                Cursor="IBeam"
+                                                HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                                VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
+                                                AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                                IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                                BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
                                                 <Panel>
-                                                    <Canvas Name="WatermarkLayer" IsHitTestVisible="False" ClipToBounds="True">
-                                                        <Grid Width="{Binding $parent[Canvas].Bounds.Width}"
-                                                              Height="{Binding $parent[Canvas].Bounds.Height}">
-                                                            <TextBlock Name="Placeholder" Text="{TemplateBinding PlaceholderText}"
-                                                                       Foreground="{TemplateBinding PlaceholderForeground}"
-                                                                       IsVisible="{Binding #PART_TextPresenter.PreeditText, Converter={x:Static StringConverters.IsNullOrEmpty}}"
-                                                                       TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}"
-                                                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                    <Canvas
+                                                        Name="WatermarkLayer"
+                                                        IsHitTestVisible="False"
+                                                        ClipToBounds="True">
+                                                        <Grid
+                                                            Width="{Binding $parent[Canvas].Bounds.Width}"
+                                                            Height="{Binding $parent[Canvas].Bounds.Height}">
+                                                            <TextBlock
+                                                                Name="Placeholder"
+                                                                Text="{TemplateBinding PlaceholderText}"
+                                                                Foreground="{TemplateBinding PlaceholderForeground}"
+                                                                IsVisible="{Binding #PART_TextPresenter.PreeditText, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                                                TextAlignment="{TemplateBinding TextAlignment}"
+                                                                TextWrapping="{TemplateBinding TextWrapping}"
+                                                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                                                         </Grid>
                                                     </Canvas>
-                                                    <controls:AnimatedTextPresenter Name="PART_TextPresenter" Ink="{TemplateBinding Foreground}"
-                                                                                   Text="{TemplateBinding Text, Mode=TwoWay}"
-                                                                   CaretIndex="{TemplateBinding CaretIndex}"
-                                                                   CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
-                                                                   SelectionStart="{TemplateBinding SelectionStart}"
-                                                                   SelectionEnd="{TemplateBinding SelectionEnd}"
-                                                                   CaretBrush="{TemplateBinding CaretBrush}"
-                                                                   SelectionBrush="{TemplateBinding SelectionBrush}"
-                                                                   SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
-                                                                   PasswordChar="{TemplateBinding PasswordChar}"
-                                                                   RevealPassword="{TemplateBinding RevealPassword}"
-                                                                   TextWrapping="{TemplateBinding TextWrapping}"
-                                                                   TextAlignment="{TemplateBinding TextAlignment}"
-                                                                   LetterSpacing="{TemplateBinding LetterSpacing}"
-                                                                   LineHeight="{TemplateBinding LineHeight}"
-                                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+
+                                                    <controls:AnimatedTextPresenter
+                                                        Name="PART_TextPresenter"
+                                                        Ink="{TemplateBinding Foreground}"
+                                                        Text="{TemplateBinding Text, Mode=TwoWay}"
+                                                        CaretIndex="{TemplateBinding CaretIndex}"
+                                                        CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                                        SelectionStart="{TemplateBinding SelectionStart}"
+                                                        SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                        CaretBrush="{TemplateBinding CaretBrush}"
+                                                        SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                        SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                                        PasswordChar="{TemplateBinding PasswordChar}"
+                                                        RevealPassword="{TemplateBinding RevealPassword}"
+                                                        TextWrapping="{TemplateBinding TextWrapping}"
+                                                        TextAlignment="{TemplateBinding TextAlignment}"
+                                                        LetterSpacing="{TemplateBinding LetterSpacing}"
+                                                        LineHeight="{TemplateBinding LineHeight}"
+                                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                                                 </Panel>
                                             </ScrollViewer>
                                         </DockPanel>
@@ -95,68 +163,129 @@
                 </DataValidationErrors>
             </ControlTemplate>
         </Setter>
+
         <!-- Replace the Fluent clearButton content while retaining the caller's local right content. -->
-        <Style Selector="^.clearButton">
+
+        <Style
+            Selector="^.clearButton">
             <Setter Property="InnerRightContent" Value="{x:Null}"/>
         </Style>
-        <Style Selector="^.clearButton[AcceptsReturn=False] /template/ Panel#ClearSlot">
-            <Setter Property="IsVisible" Value="{Binding InnerRightContent, RelativeSource={RelativeSource TemplatedParent}, x:DataType=controls:TextBox, Converter={x:Static ObjectConverters.IsNull}}"/>
+
+        <Style
+            Selector="^.clearButton[AcceptsReturn=False] /template/ Panel#ClearSlot">
+            <Setter
+                Property="IsVisible"
+                Value="{Binding InnerRightContent, RelativeSource={RelativeSource TemplatedParent}, x:DataType=controls:TextBox, Converter={x:Static ObjectConverters.IsNull}}"/>
         </Style>
-        <Style Selector="^:not(.clearButton) /template/ Panel#ClearSlot, ^[AcceptsReturn=True] /template/ Panel#ClearSlot">
+
+        <Style
+            Selector="^:not(.clearButton) /template/ Panel#ClearSlot, ^[AcceptsReturn=True] /template/ Panel#ClearSlot">
             <Setter Property="IsVisible" Value="False"/>
         </Style>
-        <Style Selector="^ /template/ Panel#ClearSlot">
+
+        <Style
+            Selector="^ /template/ Panel#ClearSlot">
             <Setter Property="Opacity" Value="0"/>
+
             <Setter Property="IsHitTestVisible" Value="False"/>
+
             <Setter Property="RenderTransform" Value="scale(0.9)"/>
-            <Setter Property="Transitions">
+
+            <Setter
+                Property="Transitions">
                 <Transitions>
                     <DoubleTransition Property="Opacity" Duration="0:0:0.12" Easing="CubicEaseOut"/>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut"/>
+
+                    <TransformOperationsTransition
+                        Property="RenderTransform"
+                        Duration="0:0:0.12"
+                        Easing="CubicEaseOut"/>
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="^.clearButton[AcceptsReturn=False][IsReadOnly=False]:focus:not(:empty):not(:disabled) /template/ Panel#ClearSlot">
+
+        <Style
+            Selector="^.clearButton[AcceptsReturn=False][IsReadOnly=False]:focus:not(:empty):not(:disabled) /template/ Panel#ClearSlot">
             <Setter Property="Opacity" Value="1"/>
+
             <Setter Property="RenderTransform" Value="scale(1)"/>
+
             <Setter Property="IsHitTestVisible" Value="True"/>
         </Style>
-        <Style Selector="^ /template/ TextBlock#Placeholder">
+
+        <Style
+            Selector="^ /template/ TextBlock#Placeholder">
             <Setter Property="Opacity" Value="0"/>
         </Style>
-        <Style Selector="^:empty /template/ TextBlock#Placeholder">
+
+        <Style
+            Selector="^:empty /template/ TextBlock#Placeholder">
             <Setter Property="Opacity" Value="1"/>
         </Style>
-        <Style Selector="^:not(:has-title) /template/ TextBlock#TitleLabel">
+
+        <Style
+            Selector="^:not(:has-title) /template/ TextBlock#TitleLabel">
             <Setter Property="IsVisible" Value="False"/>
         </Style>
-        <Style Selector="^ /template/ controls|ReliefSurface#OuterSurface">
+
+        <Style
+            Selector="^ /template/ controls|ReliefSurface#OuterSurface">
             <Setter Property="Depth" Value="{DynamicResource RaisedSurfaceDepth}"/>
+
             <Setter Property="RenderTransform" Value="{StaticResource RaisedSurfaceRestTransform}"/>
-            <Setter Property="Transitions">
+
+            <Setter
+                Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Depth" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceDepthEasing}"/>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource SurfaceTransformDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
-                    <DoubleTransition Property="Opacity" Duration="{StaticResource SurfaceTransitionDuration}" Easing="{StaticResource SurfaceHoverEasing}"/>
+                    <DoubleTransition
+                        Property="Depth"
+                        Duration="{StaticResource SurfaceTransitionDuration}"
+                        Easing="{StaticResource SurfaceDepthEasing}"/>
+
+                    <TransformOperationsTransition
+                        Property="RenderTransform"
+                        Duration="{StaticResource SurfaceTransformDuration}"
+                        Easing="{StaticResource SurfaceHoverEasing}"/>
+
+                    <DoubleTransition
+                        Property="Opacity"
+                        Duration="{StaticResource SurfaceTransitionDuration}"
+                        Easing="{StaticResource SurfaceHoverEasing}"/>
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="^:pointerover:not(:disabled) /template/ controls|ReliefSurface#OuterSurface">
+
+        <Style
+            Selector="^:pointerover:not(:disabled) /template/ controls|ReliefSurface#OuterSurface">
             <Setter Property="Depth" Value="{DynamicResource RaisedSurfaceHoverDepth}"/>
-            <Setter Property="RenderTransform" Value="{StaticResource RaisedSurfaceHoverTransform}"/>
+
+            <Setter
+                Property="RenderTransform"
+                Value="{StaticResource RaisedSurfaceHoverTransform}"/>
         </Style>
-        <Style Selector="^:disabled /template/ controls|ReliefSurface#OuterSurface">
+
+        <Style
+            Selector="^:disabled /template/ controls|ReliefSurface#OuterSurface">
             <Setter Property="Opacity" Value="0.55"/>
         </Style>
-        <Style Selector="^ /template/ controls|ReliefSurface#InnerSurface">
+
+        <Style
+            Selector="^ /template/ controls|ReliefSurface#InnerSurface">
             <Setter Property="Depth" Value="{DynamicResource TextBoxInsetDepth}"/>
-            <Setter Property="Transitions">
+
+            <Setter
+                Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Depth" Duration="{StaticResource SurfaceTransformDuration}" Easing="CubicEaseInOut"/>
+                    <DoubleTransition
+                        Property="Depth"
+                        Duration="{StaticResource SurfaceTransformDuration}"
+                        Easing="CubicEaseInOut"/>
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="^:focus:not(:disabled) /template/ controls|ReliefSurface#InnerSurface">
+
+        <Style
+            Selector="^:focus:not(:disabled) /template/ controls|ReliefSurface#InnerSurface">
             <Setter Property="Depth" Value="{DynamicResource TextBoxFocusedInsetDepth}"/>
         </Style>
     </ControlTheme>

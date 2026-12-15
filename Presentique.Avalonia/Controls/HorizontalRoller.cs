@@ -5,7 +5,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
-
 namespace Presentique.Avalonia.Controls;
 
 public class HorizontalRoller : RangeBase
@@ -21,11 +20,26 @@ public class HorizontalRoller : RangeBase
     public static readonly StyledProperty<bool> IsInertiaEnabledProperty =
         AvaloniaProperty.Register<HorizontalRoller, bool>(nameof(IsInertiaEnabled), true);
 
-    public string? Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
-    public double Step { get => GetValue(StepProperty); set => SetValue(StepProperty, value); }
-    public int Sensitivity { get => GetValue(SensitivityProperty); set => SetValue(SensitivityProperty, value); }
-    public string ValueStringFormat { get => GetValue(ValueStringFormatProperty); set => SetValue(ValueStringFormatProperty, value); }
-    public bool IsInertiaEnabled { get => GetValue(IsInertiaEnabledProperty); set => SetValue(IsInertiaEnabledProperty, value); }
+    public string? Title
+    {
+        get => GetValue(TitleProperty); set => SetValue(TitleProperty, value);
+    }
+    public double Step
+    {
+        get => GetValue(StepProperty); set => SetValue(StepProperty, value);
+    }
+    public int Sensitivity
+    {
+        get => GetValue(SensitivityProperty); set => SetValue(SensitivityProperty, value);
+    }
+    public string ValueStringFormat
+    {
+        get => GetValue(ValueStringFormatProperty); set => SetValue(ValueStringFormatProperty, value);
+    }
+    public bool IsInertiaEnabled
+    {
+        get => GetValue(IsInertiaEnabledProperty); set => SetValue(IsInertiaEnabledProperty, value);
+    }
 
     private Grid? wheel;
     private readonly BlurEffect rotationBlur = new();
@@ -38,7 +52,10 @@ public class HorizontalRoller : RangeBase
     private long animationStart;
     private int generation;
     private bool writing, visualOnly, moved, interrupted;
-    private enum Motion { Idle, Dragging, Inertia, Snapping }
+    private enum Motion
+    {
+        Idle, Dragging, Inertia, Snapping
+    }
     private Motion motion;
 
     // Give a partial final step a complete angular interval so Maximum also has a centered groove.
@@ -46,7 +63,8 @@ public class HorizontalRoller : RangeBase
     private double At(double index) => index >= Last ? Maximum : Math.Min(Maximum, Math.FusedMultiplyAdd(index, Step, Minimum));
     private double PhaseOf(double value)
     {
-        if (Last <= 0 || !double.IsFinite(Last)) return 0;
+        if (Last <= 0 || !double.IsFinite(Last))
+            return 0;
         double beforeEnd = At(Last - 1);
         return value > beforeEnd ? Last - (Maximum - value) / (Maximum - beforeEnd) : (value - Minimum) / Step;
     }
@@ -70,7 +88,8 @@ public class HorizontalRoller : RangeBase
     private void Disconnect()
     {
         Stop();
-        if (wheel == null) return;
+        if (wheel == null)
+            return;
         wheel.SizeChanged -= Resize;
         wheel.PointerPressed -= Press;
         wheel.PointerWheelChanged -= Scroll;
@@ -87,10 +106,12 @@ public class HorizontalRoller : RangeBase
 
     private void Rebuild()
     {
-        if (wheel == null) return;
+        if (wheel == null)
+            return;
         // Beyond pixel resolution neighboring grooves are indistinguishable.
         int count = Math.Min(Sensitivity, (int)Math.Ceiling(wheel.Bounds.Width) + 1);
-        while (wheel.Children.Count > count + 1) wheel.Children.RemoveAt(wheel.Children.Count - 1);
+        while (wheel.Children.Count > count + 1)
+            wheel.Children.RemoveAt(wheel.Children.Count - 1);
         while (wheel.Children.Count < count + 1)
         {
             var groove = new ReliefSurface { RenderTransform = new MatrixTransform(), IsHitTestVisible = false };
@@ -102,7 +123,8 @@ public class HorizontalRoller : RangeBase
 
     private void Project()
     {
-        if (wheel == null || wheel.Children.Count < 2) return;
+        if (wheel == null || wheel.Children.Count < 2)
+            return;
         int density = wheel.Children.Count - 1;
         double fraction = phase - Math.Floor(phase);
         for (int i = 0; i <= density; i++)
@@ -125,32 +147,44 @@ public class HorizontalRoller : RangeBase
 
     private void UpdateLabel()
     {
-        if (label == null) return;
-        try { label.Text = string.Format(CultureInfo.CurrentCulture, ValueStringFormat ?? "{0}", Value); }
+        if (label == null)
+            return;
+        try
+        {
+            label.Text = string.Format(CultureInfo.CurrentCulture, ValueStringFormat ?? "{0}", Value);
+        }
         catch (FormatException) { label.Text = Value.ToString(CultureInfo.CurrentCulture); }
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.Property == ValueProperty && writing) UpdateLabel();
+        if (e.Property == ValueProperty && writing)
+            UpdateLabel();
         else if (e.Property == ValueProperty || e.Property == MinimumProperty || e.Property == MaximumProperty ||
                  e.Property == StepProperty || (e.Property == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled))
         {
             Stop();
             Sync();
         }
-        else if (e.Property == SensitivityProperty) Rebuild();
-        else if (e.Property == TitleProperty) PseudoClasses.Set(":has-title", !string.IsNullOrWhiteSpace(Title));
-        else if (e.Property == ValueStringFormatProperty) UpdateLabel();
-        else if (e.Property == IsInertiaEnabledProperty && !IsInertiaEnabled && motion == Motion.Inertia) Snap();
+        else if (e.Property == SensitivityProperty)
+            Rebuild();
+        else if (e.Property == TitleProperty)
+            PseudoClasses.Set(":has-title", !string.IsNullOrWhiteSpace(Title));
+        else if (e.Property == ValueStringFormatProperty)
+            UpdateLabel();
+        else if (e.Property == IsInertiaEnabledProperty && !IsInertiaEnabled && motion == Motion.Inertia)
+            Snap();
     }
 
     private void Rotate(double next)
     {
         phase = Math.Clamp(next, 0, Last);
         writing = true;
-        try { SetCurrentValue(ValueProperty, At(Math.Round(phase, MidpointRounding.AwayFromZero))); }
+        try
+        {
+            SetCurrentValue(ValueProperty, At(Math.Round(phase, MidpointRounding.AwayFromZero)));
+        }
         finally { writing = false; }
         Project();
     }
@@ -168,30 +202,36 @@ public class HorizontalRoller : RangeBase
 
     private void UpdateBlur(double stepsPerSecond)
     {
-        if (wheel == null || wheel.Children.Count < 2) return;
+        if (wheel == null || wheel.Children.Count < 2)
+            return;
         // Project angular speed at the center of the cylinder into DIPs per second.
         double speed = Math.Abs(stepsPerSecond) * Math.PI / (wheel.Children.Count - 1) * (wheel.Bounds.Width / 2);
         double radius = Math.Min(6, speed * 0.004);
         if (radius < 0.1)
         {
-            if (wheel.Effect == rotationBlur) wheel.Effect = null;
+            if (wheel.Effect == rotationBlur)
+                wheel.Effect = null;
             return;
         }
         rotationBlur.Radius = radius;
-        if (wheel.Effect != rotationBlur) wheel.Effect = rotationBlur;
+        if (wheel.Effect != rotationBlur)
+            wheel.Effect = rotationBlur;
     }
 
     private void QueueDragBlurFrame()
     {
-        if (dragBlurFramePending || TopLevel.GetTopLevel(this) is not { } top) return;
+        if (dragBlurFramePending || TopLevel.GetTopLevel(this) is not { } top)
+            return;
         dragBlurFramePending = true;
         top.RequestAnimationFrame(_ =>
         {
             dragBlurFramePending = false;
-            if (motion != Motion.Dragging || wheel?.Effect != rotationBlur) return;
+            if (motion != Motion.Dragging || wheel?.Effect != rotationBlur)
+                return;
             double elapsed = Stopwatch.GetElapsedTime(lastDragMotion).TotalSeconds;
             UpdateBlur(velocity * Math.Exp(-elapsed * 32));
-            if (wheel.Effect == rotationBlur) QueueDragBlurFrame();
+            if (wheel.Effect == rotationBlur)
+                QueueDragBlurFrame();
         });
     }
 
@@ -205,7 +245,8 @@ public class HorizontalRoller : RangeBase
 
     private void Press(object? sender, PointerPressedEventArgs e)
     {
-        if (pointer != null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (pointer != null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
         Focus();
         interrupted = motion is Motion.Snapping or Motion.Inertia;
         moved = false;
@@ -222,16 +263,22 @@ public class HorizontalRoller : RangeBase
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (pointer != e.Pointer || wheel == null) return;
+        if (pointer != e.Pointer || wheel == null)
+            return;
         double x = e.GetPosition(this).X;
         double delta = (x - lastX) * Sensitivity * 2 / (Math.PI * Math.Max(1, wheel.Bounds.Width));
         double dt = Math.Max(0.001, (e.Timestamp - lastTime) / 1000d);
         velocity += (Math.Clamp(delta / dt, -40, 40) - velocity) * (1 - Math.Exp(-dt * 32));
         double previous = phase;
-        if (delta != 0) { moved = true; Rotate(phase + delta); }
+        if (delta != 0)
+        {
+            moved = true;
+            Rotate(phase + delta);
+        }
         lastDragMotion = Stopwatch.GetTimestamp();
         UpdateBlur(phase == previous ? 0 : velocity);
-        if (wheel.Effect == rotationBlur) QueueDragBlurFrame();
+        if (wheel.Effect == rotationBlur)
+            QueueDragBlurFrame();
         lastX = x;
         lastTime = e.Timestamp;
         e.Handled = true;
@@ -240,20 +287,25 @@ public class HorizontalRoller : RangeBase
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (pointer != e.Pointer) return;
+        if (pointer != e.Pointer)
+            return;
         pointer = null;
         e.Pointer.Capture(null);
         velocity *= Math.Exp(-(double)(e.Timestamp - lastTime) / 75);
-        if (!moved && !interrupted) Stop();
-        else if (IsInertiaEnabled && Math.Abs(velocity) > 2) Animate(Motion.Inertia);
-        else Snap();
+        if (!moved && !interrupted)
+            Stop();
+        else if (IsInertiaEnabled && Math.Abs(velocity) > 2)
+            Animate(Motion.Inertia);
+        else
+            Snap();
         e.Handled = true;
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
-        if (pointer != e.Pointer) return;
+        if (pointer != e.Pointer)
+            return;
         pointer = null;
         Stop();
         Sync();
@@ -263,8 +315,10 @@ public class HorizontalRoller : RangeBase
     {
         visualOnly = false;
         target = Math.Round(phase, MidpointRounding.AwayFromZero);
-        if (target == phase) Stop();
-        else Animate(Motion.Snapping);
+        if (target == phase)
+            Stop();
+        else
+            Animate(Motion.Snapping);
     }
 
     private void Animate(Motion next)
@@ -279,7 +333,8 @@ public class HorizontalRoller : RangeBase
     {
         TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ =>
         {
-            if (token != generation) return;
+            if (token != generation)
+                return;
             double t = Stopwatch.GetElapsedTime(animationStart).TotalSeconds;
             if (motion == Motion.Inertia)
             {
@@ -297,9 +352,18 @@ public class HorizontalRoller : RangeBase
                 double remaining = Math.Max(0, 1 - t / 0.18);
                 UpdateBlur((target - origin) * 3 / 0.18 * remaining * remaining);
                 double next = target + (origin - target) * remaining * remaining * remaining;
-                if (visualOnly) { phase = next; Project(); }
-                else Rotate(next);
-                if (remaining == 0) { Stop(); return; }
+                if (visualOnly)
+                {
+                    phase = next;
+                    Project();
+                }
+                else
+                    Rotate(next);
+                if (remaining == 0)
+                {
+                    Stop();
+                    return;
+                }
             }
             QueueFrame(token);
         });
@@ -307,13 +371,18 @@ public class HorizontalRoller : RangeBase
 
     private bool SelectStep(double index)
     {
-        if (pointer != null) return false;
+        if (pointer != null)
+            return false;
         index = Math.Clamp(index, 0, Last);
-        if (index == phase && At(index) == Value) return false;
+        if (index == phase && At(index) == Value)
+            return false;
         Stop();
         target = index;
         writing = true;
-        try { SetCurrentValue(ValueProperty, At(index)); }
+        try
+        {
+            SetCurrentValue(ValueProperty, At(index));
+        }
         finally { writing = false; }
         visualOnly = true;
         Animate(Motion.Snapping);
@@ -323,7 +392,8 @@ public class HorizontalRoller : RangeBase
     private void Scroll(object? sender, PointerWheelEventArgs e)
     {
         double delta = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
-        if (delta != 0) e.Handled = SelectStep(Math.Round(PhaseOf(Value)) + Math.Sign(delta));
+        if (delta != 0)
+            e.Handled = SelectStep(Math.Round(PhaseOf(Value)) + Math.Sign(delta));
     }
 
     protected override void OnKeyDown(KeyEventArgs e)

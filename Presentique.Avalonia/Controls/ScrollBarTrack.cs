@@ -1,5 +1,4 @@
 using Avalonia.Controls.Primitives;
-
 namespace Presentique.Controls;
 
 internal sealed class ScrollBarTrack : Track

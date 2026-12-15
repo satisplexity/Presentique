@@ -2,303 +2,208 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Presentique.Avalonia.Controls">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary
+            x:Key="Dark">
+            <SolidColorBrush x:Key="WindowFrameBrush">#242424</SolidColorBrush>
+
+            <SolidColorBrush x:Key="WindowClientBrush">#191919</SolidColorBrush>
+        </ResourceDictionary>
+
+        <ResourceDictionary
+            x:Key="Light">
+            <SolidColorBrush
+                x:Key="WindowFrameBrush"
+                Color="{DynamicResource SystemChromeLowColor}"/>
+
+            <SolidColorBrush
+                x:Key="WindowClientBrush"
+                Color="{DynamicResource SystemChromeMediumLowColor}"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
 
     <ControlTheme
         x:Key="Border.Resize.Base"
         TargetType="Border">
-
-        <Setter
-            Property="Background"
-            Value="Transparent"/>
-
+        <Setter Property="Background" Value="Transparent"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.Horizontal"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Base}">
+        <Setter Property="Height" Value="6"/>
 
-        <Setter
-            Property="Height"
-            Value="6"/>
-
-        <Setter
-            Property="Cursor"
-            Value="SizeNorthSouth"/>
-
+        <Setter Property="Cursor" Value="SizeNorthSouth"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.Vertical"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Base}">
+        <Setter Property="Width" Value="6"/>
 
-        <Setter
-            Property="Width"
-            Value="6"/>
-
-        <Setter
-            Property="Cursor"
-            Value="SizeWestEast"/>
-
+        <Setter Property="Cursor" Value="SizeWestEast"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.Corner"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Base}">
+        <Setter Property="Width" Value="10"/>
 
-        <Setter
-            Property="Width"
-            Value="10"/>
-
-        <Setter
-            Property="Height"
-            Value="10"/>
-
+        <Setter Property="Height" Value="10"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.W"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Vertical}">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
 
-        <Setter
-            Property="HorizontalAlignment"
-            Value="Left"/>
-
-        <Setter
-            Property="WindowDecorationProperties.ElementRole"
-            Value="ResizeW"/>
-
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="ResizeW"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.E"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Vertical}">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
 
-        <Setter
-            Property="HorizontalAlignment"
-            Value="Right"/>
-
-        <Setter
-            Property="WindowDecorationProperties.ElementRole"
-            Value="ResizeE"/>
-
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="ResizeE"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.N"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Horizontal}">
+        <Setter Property="VerticalAlignment" Value="Top"/>
 
-        <Setter
-            Property="VerticalAlignment"
-            Value="Top"/>
-
-        <Setter
-            Property="WindowDecorationProperties.ElementRole"
-            Value="ResizeN"/>
-
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="ResizeN"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.S"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Horizontal}">
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
 
-        <Setter
-            Property="VerticalAlignment"
-            Value="Bottom"/>
-
-        <Setter
-            Property="WindowDecorationProperties.ElementRole"
-            Value="ResizeS"/>
-
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="ResizeS"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.NW"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Corner}">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
 
-        <Setter
-            Property="HorizontalAlignment"
-            Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
 
-        <Setter
-            Property="VerticalAlignment"
-            Value="Top"/>
+        <Setter Property="Cursor" Value="TopLeftCorner"/>
 
-        <Setter
-            Property="Cursor"
-            Value="TopLeftCorner"/>
-
-        <Setter
-            Property="WindowDecorationProperties.ElementRole"
-            Value="ResizeNW"/>
-
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="ResizeNW"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.NE"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Corner}">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
 
-        <Setter
-            Property="HorizontalAlignment"
-            Value="Right"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
 
-        <Setter
-            Property="VerticalAlignment"
-            Value="Top"/>
+        <Setter Property="Cursor" Value="TopRightCorner"/>
 
-        <Setter
-            Property="Cursor"
-            Value="TopRightCorner"/>
-
-        <Setter
-            Property="WindowDecorationProperties.ElementRole"
-            Value="ResizeNE"/>
-
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="ResizeNE"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.SW"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Corner}">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
 
-        <Setter
-            Property="HorizontalAlignment"
-            Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
 
-        <Setter
-            Property="VerticalAlignment"
-            Value="Bottom"/>
+        <Setter Property="Cursor" Value="BottomLeftCorner"/>
 
-        <Setter
-            Property="Cursor"
-            Value="BottomLeftCorner"/>
-
-        <Setter
-            Property="WindowDecorationProperties.ElementRole"
-            Value="ResizeSW"/>
-
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="ResizeSW"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="Border.Resize.SE"
         TargetType="Border"
         BasedOn="{StaticResource Border.Resize.Corner}">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
 
-        <Setter
-            Property="HorizontalAlignment"
-            Value="Right"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
 
-        <Setter
-            Property="VerticalAlignment"
-            Value="Bottom"/>
+        <Setter Property="Cursor" Value="BottomRightCorner"/>
 
-        <Setter
-            Property="Cursor"
-            Value="BottomRightCorner"/>
-
-        <Setter
-            Property="WindowDecorationProperties.ElementRole"
-            Value="ResizeSE"/>
-
+        <Setter Property="WindowDecorationProperties.ElementRole" Value="ResizeSE"/>
     </ControlTheme>
 
     <ControlTheme
         x:Key="{x:Type controls:Window}"
         TargetType="controls:Window">
-        
-         <Setter
-            Property="Background"
-            Value="Transparent"/>
+        <Setter Property="Background" Value="Transparent"/>
 
         <Setter
-            Property="CanResize"
-            Value="True"/>
+            Property="Foreground"
+            Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
 
-        <Setter
-            Property="WindowStartupLocation"
-            Value="CenterScreen"/>
+        <Setter Property="CanResize" Value="True"/>
 
-        <Setter
-            Property="ExtendClientAreaToDecorationsHint"
-            Value="True"/>
+        <Setter Property="WindowStartupLocation" Value="CenterScreen"/>
 
-        <Setter
-            Property="Title"
-            Value="Presentique Window"/>
+        <Setter Property="ExtendClientAreaToDecorationsHint" Value="True"/>
 
-        <Setter
-            Property="Depth"
-            Value="-3"/>
+        <Setter Property="Title" Value="Presentique Window"/>
 
-        <Setter
-            Property="LightAngle"
-            Value="0"/>
+        <Setter Property="Depth" Value="-3"/>
 
-        <Setter
-            Property="CornerRadius"
-            Value="20"/>
+        <Setter Property="LightAngle" Value="0"/>
 
-        <Setter
-            Property="CornerSmoothing"
-            Value="2"/>
+        <Setter Property="CornerRadius" Value="20"/>
 
-        <Setter
-            Property="LightStrength"
-            Value="0.5"/>           
+        <Setter Property="CornerSmoothing" Value="1"/>
+
+        <Setter Property="LightStrength" Value="0.5"/>
 
         <Setter
             Property="Template">
-            
             <ControlTemplate
                 TargetType="controls:Window">
-                
                 <controls:ReliefSurface
                     x:Name="PART_AnimationSurface"
                     Depth="3"
-                    CornerRadius="20"
-                    CornerSmoothing="1"
-                    Background="#242424"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    CornerSmoothing="{TemplateBinding CornerSmoothing}"
+                    Background="{DynamicResource WindowFrameBrush}"
                     LightStrength="1"
                     LightAngle="0">
-                    
                     <Grid>
-                        
                         <Grid
                             RowDefinitions="60, *"
                             Margin="5">
-                            
                             <Grid
                                 ColumnDefinitions="auto, *, auto"
                                 Background="Transparent"
                                 WindowDecorationProperties.ElementRole="TitleBar"
                                 Margin="8">
-                                
                                 <StackPanel
                                     IsHitTestVisible="False"
                                     Orientation="Horizontal"
                                     Spacing="5">
-                                    
-                                    <Image
-                                        Source="{TemplateBinding Icon}"/>
+                                    <Image Source="{TemplateBinding Icon}"/>
 
-                                    <TextBlock
-                                        Text="{TemplateBinding Title}"/>
-
+                                    <TextBlock Text="{TemplateBinding Title}"/>
                                 </StackPanel>
 
                                 <StackPanel
                                     Grid.Column="2"
                                     Orientation="Horizontal"
                                     Spacing="5">
-                                    
                                     <controls:Button
                                         Content="Minimize"
                                         Icon="M2,7 H14 V9 H2 Z"
@@ -315,71 +220,63 @@
                                         Icon="M2,3.4 L3.4,2 8,6.6 12.6,2 14,3.4 9.4,8 14,12.6 12.6,14 8,9.4 3.4,14 2,12.6 6.6,8 Z"
                                         AutomationProperties.Name="Close"
                                         WindowDecorationProperties.ElementRole="CloseButton"/>
-
                                 </StackPanel>
-
                             </Grid>
 
                             <controls:ReliefSurface
-                                Depth="-3"
+                                Depth="{TemplateBinding Depth}"
                                 CornerRadius="15"
-                                Background="#191919"
-                                LightStrength="0.5"
-                                LightAngle="0"
+                                Background="{DynamicResource WindowClientBrush}"
+                                LightStrength="{TemplateBinding LightStrength}"
+                                LightAngle="{TemplateBinding LightAngle}"
                                 CornerSmoothing="1"
                                 ClipToBounds="True"
                                 ReliefPlacement="Foreground"
                                 Grid.Row="1">
-                                
-                                <ContentPresenter
-                                    Content="{TemplateBinding Content}"/>
-
+                                <controls:OverlayHost
+                                    Name="PART_OverlayHost">
+                                    <ContentPresenter
+                                        Name="PART_ContentPresenter"
+                                        Content="{TemplateBinding Content}"
+                                        ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                                </controls:OverlayHost>
                             </controls:ReliefSurface>
-
                         </Grid>
-                        
-                        <Border
-                            Theme="{StaticResource Border.Resize.W}"/>
 
-                        <Border
-                            Theme="{StaticResource Border.Resize.E}"/>
+                        <Border Theme="{StaticResource Border.Resize.W}"/>
 
-                        <Border
-                            Theme="{StaticResource Border.Resize.N}"/>
+                        <Border Theme="{StaticResource Border.Resize.E}"/>
 
-                        <Border
-                            Theme="{StaticResource Border.Resize.S}"/>
+                        <Border Theme="{StaticResource Border.Resize.N}"/>
 
-                        <Border
-                            Theme="{StaticResource Border.Resize.NW}"/>
+                        <Border Theme="{StaticResource Border.Resize.S}"/>
 
-                        <Border
-                            Theme="{StaticResource Border.Resize.NE}"/>
+                        <Border Theme="{StaticResource Border.Resize.NW}"/>
 
-                        <Border
-                            Theme="{StaticResource Border.Resize.SW}"/>
+                        <Border Theme="{StaticResource Border.Resize.NE}"/>
 
-                        <Border
-                            Theme="{StaticResource Border.Resize.SE}"/>
+                        <Border Theme="{StaticResource Border.Resize.SW}"/>
 
+                        <Border Theme="{StaticResource Border.Resize.SE}"/>
                     </Grid>
-
                 </controls:ReliefSurface>
-
             </ControlTemplate>
-
         </Setter>
 
-        <Style Selector="^ /template/ controls|Button#PART_MaximizeButton">
+        <Style
+            Selector="^ /template/ controls|Button#PART_MaximizeButton">
             <Setter Property="Icon" Value="F0 M2,2 H14 V14 H2 Z M3.5,3.5 V12.5 H12.5 V3.5 Z"/>
+
             <Setter Property="AutomationProperties.Name" Value="Maximize"/>
         </Style>
 
-        <Style Selector="^[WindowState=Maximized] /template/ controls|Button#PART_MaximizeButton">
-            <Setter Property="Icon" Value="F0 M2,5 H11 V14 H2 Z M3.5,6.5 V12.5 H9.5 V6.5 Z M5,2 H14 V11 H12.5 V3.5 H5 Z"/>
+        <Style
+            Selector="^[WindowState=Maximized] /template/ controls|Button#PART_MaximizeButton">
+            <Setter
+                Property="Icon"
+                Value="F0 M2,5 H11 V14 H2 Z M3.5,6.5 V12.5 H9.5 V6.5 Z M5,2 H14 V11 H12.5 V3.5 H5 Z"/>
+
             <Setter Property="AutomationProperties.Name" Value="Restore"/>
         </Style>
-
     </ControlTheme>
-
 </ResourceDictionary>

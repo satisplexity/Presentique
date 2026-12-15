@@ -6,11 +6,12 @@ using Avalonia.Interactivity;
 using Presentique.Avalonia.Animations;
 using Presentique.Avalonia.Platform.Windows;
 using AvaloniaControls = Avalonia.Controls;
-
 namespace Presentique.Avalonia.Controls;
 
 public class Window : AvaloniaControls.Window
 {
+    public global::Avalonia.Collections.AvaloniaList<Overlay> Overlays { get; } = [];
+    private OverlayHost? overlayHost;
     private readonly WindowAnimator animator;
     private WindowsWindowChrome? chrome;
 
@@ -18,7 +19,7 @@ public class Window : AvaloniaControls.Window
     {
         WindowDecorationsProperty.OverrideDefaultValue<Window>(
             OperatingSystem.IsWindows()
-            ? WindowDecorations.None 
+            ? WindowDecorations.None
             : WindowDecorations.None);
 
         if (OperatingSystem.IsWindows())
@@ -62,12 +63,18 @@ public class Window : AvaloniaControls.Window
         set => SetValue(WindowAnimationDurationProperty, value);
     }
 
-    internal Control? AnimationSurface { get; private set; }
+    internal Control? AnimationSurface
+    {
+        get; private set;
+    }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         animator.Cancel();
+        overlayHost?.UseCollection([]);
         base.OnApplyTemplate(e);
+        overlayHost = e.NameScope.Find<OverlayHost>("PART_OverlayHost");
+        overlayHost?.UseCollection(Overlays);
         AnimationSurface = e.NameScope.Find<Control>("PART_AnimationSurface");
     }
 
@@ -90,6 +97,8 @@ public class Window : AvaloniaControls.Window
         chrome?.Dispose();
         chrome = null;
         animator.Detach();
+        overlayHost?.UseCollection([]);
+        overlayHost = null;
         base.OnClosed(e);
     }
 

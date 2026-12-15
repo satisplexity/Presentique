@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Data;
-
 namespace Presentique.Avalonia.Controls;
 
 [PseudoClasses(":checked")]

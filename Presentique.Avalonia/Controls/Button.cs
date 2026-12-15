@@ -1,10 +1,8 @@
 using Avalonia;
-using Avalonia.Media;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-
+using Avalonia.Media;
 using AvaloniaControls = Avalonia.Controls;
-
 namespace Presentique.Avalonia.Controls;
 
 public class Button : AvaloniaControls.Button

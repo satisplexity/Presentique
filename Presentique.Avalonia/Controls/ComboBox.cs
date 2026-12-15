@@ -10,7 +10,6 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-
 namespace Presentique.Avalonia.Controls;
 
 public class ComboBox : global::Avalonia.Controls.ComboBox
